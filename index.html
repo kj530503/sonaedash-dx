@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ソナエダッシュDX</title>
+  <style>
+    /* =========================================================================
+       1. 危険度連動テーマ変数（Lv0:青空 / Lv1:曇天 / Lv2:嵐ダーク / Lv3:真紅アラート）
+       ========================================================================= */
+    :root,
+    body[data-mood="0"] {
+      --bg-page: #f4f7fb;
+      --bg-grad: linear-gradient(155deg, #e0f2fe 0%, #f0fdf4 55%, #fefce8 100%);
+      --bg-panel: rgba(255, 255, 255, 0.97);
+      --bg-sub: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --map-bg: #fafaf7;
+      --map-hill: #dcfce7;
+      --map-hill-text: #166534;
+      --map-high: rgba(254, 215, 170, 0.45);
+      --map-high-text: #9a3412;
+      --map-low: rgba(254, 202, 202, 0.42);
+      --map-low-text: #991b1b;
+      --map-edge: #94a3b8;
+      --map-node-bg: #ffffff;
+      --map-node-stroke: #64748b;
+      --map-node-text: #0f172a;
+      --map-node-sub: #475569;
+      --map-river: #38bdf8;
+      --map-river-text: #0369a1;
+    }
+
+    body[data-mood="1"] {
+      --bg-page: #cbd5e1;
+      --bg-grad: linear-gradient(155deg, #cbd5e1 0%, #94a3b8 100%);
+      --bg-panel: rgba(241, 245, 249, 0.96);
+      --bg-sub: #e2e8f0;
+      --border: #94a3b8;
+      --text: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #475569;
+      --accent: #0369a1;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      --map-bg: #e2e8f0;
+      --map-hill: #bbf7d0;
+      --map-hill-text: #14532d;
+      --map-high: rgba(253, 186, 116, 0.35);
+      --map-high-text: #9a3412;
+      --map-low: rgba(252, 165, 165, 0.45);
+      --map-low-text: #991b1b;
+      --map-edge: #64748b;
+      --map-node-bg: #f8fafc;
+      --map-node-stroke: #475569;
+      --map-node-text: #0f172a;
+      --map-node-sub: #334155;
+      --map-river: #0284c7;
+      --map-river-text: #075985;
+    }
+
+    body[data-mood="2"] {
+      --bg-page: #0b1324;
+      --bg-grad: linear-gradient(155deg, #0b1324 0%, #172554 100%);
+      --bg-panel: rgba(15, 23, 42, 0.95);
+      --bg-sub: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --map-bg: #0f172a;
+      --map-hill: rgba(20, 83, 45, 0.45);
+      --map-hill-text: #86efac;
+      --map-high: rgba(234, 88, 12, 0.16);
+      --map-high-text: #fdba74;
+      --map-low: rgba(220, 38, 38, 0.22);
+      --map-low-text: #fca5a5;
+      --map-edge: #64748b;
+      --map-node-bg: #1e293b;
+      --map-node-stroke: #64748b;
+      --map-node-text: #f8fafc;
+      --map-node-sub: #cbd5e1;
+      --map-river: #0369a1;
+      --map-river-text: #7dd3fc;
+    }
+
+    body[data-mood="3"] {
+      --bg-page: #09050a;
+      --bg-grad: linear-gradient(155deg, #1a050b 0%, #09050a 100%);
+      --bg-panel: rgba(20, 14, 24, 0.96);
+      --bg-sub: #261622;
+      --border: #991b1b;
+      --text: #ffffff;
+      --text-sub: #e2e8f0;
+      --text-muted: #cbd5e1;
+      --accent: #f87171;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 22px rgba(239, 68, 68, 0.22);
+      --map-bg: #0c0a12;
+      --map-hill: rgba(20, 83, 45, 0.36);
+      --map-hill-text: #86efac;
+      --map-high: rgba(234, 88, 12, 0.16);
+      --map-high-text: #fdba74;
+      --map-low: rgba(220, 38, 38, 0.28);
+      --map-low-text: #fca5a5;
+      --map-edge: #64748b;
+      --map-node-bg: #1c1624;
+      --map-node-stroke: #b91c1c;
+      --map-node-text: #ffffff;
+      --map-node-sub: #cbd5e1;
+      --map-river: #075985;
+      --map-river-text: #7dd3fc;
+    }
+
+    body[data-scenario="quake"][data-mood="2"] {
+      --bg-grad: linear-gradient(155deg, #1c110d 0%, #3b1510 100%);
+      --map-river: #ea580c;
+      --map-river-text: #fdba74;
+    }
+
+    /* =========================================================================
+       2. 共通ベーススタイル
+       ========================================================================= */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      transition: background 1.2s ease, color 0.8s ease;
+      user-select: none;
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: background-color 1s ease, border-color 1s ease, box-shadow 1s ease;
+    }
+    .hidden { display: none !important; }
+    .no-ptr { pointer-events: none !important; }
+
+    #dangerVignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0;
+      box-shadow: inset 0 0 95px 30px rgba(220, 38, 38, 0.65);
+      transition: opacity 1s ease;
+    }
+    body[data-mood="3"] #dangerVignette { opacity: 1; animation: vignettePulse 1.5s ease-in-out infinite; }
+    @keyframes vignettePulse {
+      0%, 100% { box-shadow: inset 0 0 70px 18px rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: inset 0 0 120px 38px rgba(239, 68, 68, 0.82); }
+    }
+
+    #lightningOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 45; background: #fff; opacity: 0; }
+    .flash-now { animation: flashAnim 0.42s ease-out; }
+    @keyframes flashAnim {
+      0% { opacity: 0; } 18% { opacity: 0.55; } 40% { opacity: 0.1; } 60% { opacity: 0.4; } 100% { opacity: 0; }
+    }
+
+    #redFlashOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 46; background: rgba(220, 38, 38, 0.48); opacity: 0; }
+    .red-flash-now { animation: redFlashAnim 0.55s ease-out; }
+    @keyframes redFlashAnim {
+      0% { opacity: 0; } 25% { opacity: 0.85; } 100% { opacity: 0; }
+    }
+
+    #cutinBanner {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 65;
+      pointer-events: none; max-width: 92vw; min-width: 300px;
+      padding: 18px 30px; border-radius: 20px; border: 3px solid #fff;
+      font-weight: 900; font-size: 19px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
+      animation: cutinPop 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes cutinPop {
+      from { transform: translate(-50%, -50%) scale(0.75); opacity: 0; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; font-weight: 900; border-radius: 12px; border: 2px solid transparent;
+      cursor: pointer; padding: 9px 14px; font-size: 13px;
+      transition: transform 0.1s ease, filter 0.12s ease, background-color 0.2s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; filter: grayscale(0.35); }
+    .btn-primary { background: linear-gradient(180deg, #f97316, #ea580c); color: #fff; border-color: #c2410c; }
+    .btn-sky     { background: linear-gradient(180deg, #0ea5e9, #0284c7); color: #fff; border-color: #0369a1; }
+    .btn-emerald { background: linear-gradient(180deg, #10b981, #059669); color: #fff; border-color: #047857; }
+    .btn-amber   { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #0f172a; border-color: #d97706; }
+    .btn-purple  { background: linear-gradient(180deg, #8b5cf6, #7c3aed); color: #fff; border-color: #6d28d9; }
+    .btn-rose    { background: linear-gradient(180deg, #f43f5e, #e11d48); color: #fff; border-color: #be123c; }
+    .btn-ghost   { background: var(--bg-sub); color: var(--text); border-color: var(--border); box-shadow: none; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 900; border: 1.5px solid var(--border);
+      background: var(--bg-sub); color: var(--text);
+    }
+    .item-chip {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px;
+      border-radius: 7px; font-size: 11px; font-weight: 900; border: 1.5px solid;
+    }
+    .it-water    { background: #e0f2fe; color: #0c4a6e; border-color: #38bdf8; }
+    .it-food     { background: #fef3c7; color: #78350f; border-color: #fbbf24; }
+    .it-firstaid { background: #ffe4e6; color: #881337; border-color: #fb7185; }
+    .it-bag      { background: #d1fae5; color: #064e3b; border-color: #34d399; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* =========================================================================
+       3. セットアップ画面 ＆ 全体イメージ図
+       ========================================================================= */
+    #setupScreen { max-width: 1060px; margin: 0 auto; padding: 18px 14px 40px; }
+    .setup-hero {
+      padding: 22px 26px;
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 55%, #059669 100%);
+      color: #fff; border-radius: 14px 14px 0 0;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .setup-body { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .hero-diagram-wrap {
+      border-radius: 16px; border: 2px solid #bae6fd; background: linear-gradient(180deg, #f0f9ff 0%, #f0fdf4 100%);
+      padding: 12px 14px 10px; box-shadow: inset 0 2px 10px rgba(2, 132, 199, 0.08);
+    }
+    .sec-title { font-size: 15px; font-weight: 900; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .sec-num {
+      width: 24px; height: 24px; border-radius: 50%; background: #0284c7; color: #fff;
+      font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .choice-card {
+      padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--bg-sub); cursor: pointer; transition: all 0.15s ease; text-align: left; font-family: inherit;
+    }
+    .choice-card:hover { transform: translateY(-1px); }
+    .choice-card.selected { border-color: #0284c7; background: #e0f2fe; color: #0f172a; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.24); }
+    .role-switch-card {
+      padding: 15px 16px; border-radius: 16px; border: 3px solid var(--border);
+      background: var(--bg-sub); cursor: pointer; transition: all 0.16s ease; text-align: left; font-family: inherit;
+    }
+    .role-switch-card.selected {
+      border-color: #0284c7; background: linear-gradient(135deg, #e0f2fe, #f0fdf4);
+      color: #0f172a; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+    }
+    .input-box {
+      width: 100%; padding: 6px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+      background: #fff; color: #0f172a; font-family: inherit; font-weight: 800; font-size: 13px;
+    }
+
+    /* =========================================================================
+       4. 導入エピソード画面
+       ========================================================================= */
+    #episodeOverlay {
+      position: fixed; inset: 0; z-index: 80; background: radial-gradient(circle at 50% 35%, #1e293b 0%, #020617 100%);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .episode-box {
+      width: 100%; max-width: 680px; padding: 26px 28px; border-radius: 20px;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); cursor: pointer;
+    }
+
+    /* =========================================================================
+       5. メインゲーム画面
+       ========================================================================= */
+    #gameScreen { max-width: 1680px; margin: 0 auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 1120px) { #gameScreen { height: 100vh; overflow: hidden; } }
+
+    .hud-header { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .hud-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .gauge-wrap { flex: 1.4 1 320px; display: flex; align-items: center; gap: 8px; }
+    .gauge-grid { flex: 1; display: grid; gap: 3px; }
+    .gauge-cell {
+      height: 24px; border-radius: 6px; border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 900; background: var(--bg-sub); color: var(--text-muted);
+    }
+
+    .main-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 1120px) { .main-grid { grid-template-columns: 2.25fr 1fr; } }
+
+    .board-col { display: flex; flex-direction: column; min-height: 0; padding: 8px; gap: 6px; }
+    .board-stage {
+      flex: 1; min-height: 360px; display: flex; align-items: center; justify-content: center;
+      background: var(--map-bg); border: 2px solid var(--border); border-radius: 12px;
+      overflow: hidden; position: relative; transition: background-color 1s ease, border-color 1s ease;
+    }
+    .board-aspect {
+      position: relative; width: 100%; height: 100%; aspect-ratio: 1140 / 560;
+      max-height: 100%; max-width: 100%; display: flex; align-items: center; justify-content: center;
+    }
+    #boardSvg { width: 100%; height: 100%; display: block; }
+    #fxCanvas, #floatLayer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    #hoverPreviewCard {
+      position: absolute; bottom: 10px; right: 10px; z-index: 35; max-width: 360px;
+      padding: 10px 13px; border-radius: 12px; background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc; border: 2px solid #38bdf8; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      font-size: 12px; pointer-events: none;
+    }
+
+    .board-footer { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; font-size: 11.5px; font-weight: 800; }
+    .phase-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 10px; border-radius: 10px; background: var(--bg-sub); border: 1.5px solid var(--border);
+    }
+
+    .side-col { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+    #actionConsole { padding: 11px; flex-shrink: 0; }
+    .players-panel { padding: 10px; flex: 1; min-height: 160px; display: flex; flex-direction: column; overflow: hidden; }
+    #playersList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+    .player-card {
+      padding: 8px 10px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--bg-sub); transition: border-color 0.2s, opacity 0.2s;
+    }
+    .player-card.active { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
+    .player-card.done { opacity: 0.56; }
+
+    .log-panel { padding: 7px 10px; height: 84px; flex-shrink: 0; display: flex; flex-direction: column; }
+    #logList { flex: 1; overflow-y: auto; font-size: 11.5px; line-height: 1.45; }
+
+    /* =========================================================================
+       6. SVGアニメーション・モーダル・リザルト
+       ========================================================================= */
+    .node-hit { cursor: default; pointer-events: auto; }
+    .node-hit.reachable { cursor: pointer; }
+    .pawn-group { pointer-events: none; }
+
+    @keyframes reachPulse {
+      0%, 100% { stroke-opacity: 1; stroke-width: 4; }
+      50% { stroke-opacity: 0.35; stroke-width: 7.5; }
+    }
+    .reach-ring { animation: reachPulse 1.05s ease-in-out infinite; }
+
+    @keyframes lockPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+    .lock-pulse { transform-box: fill-box; transform-origin: center; animation: lockPulse 1.2s ease-in-out infinite; }
+
+    @keyframes stepGlow {
+      0% { stroke-width: 3; stroke-opacity: 1; }
+      50% { stroke-width: 11; stroke-opacity: 0.9; }
+      100% { stroke-width: 3; stroke-opacity: 0; }
+    }
+    .step-glow { animation: stepGlow 0.55s ease-out forwards; }
+
+    @keyframes floatPop {
+      0% { transform: translate(-50%, 0) scale(0.85); opacity: 0; }
+      20% { transform: translate(-50%, -14px) scale(1.06); opacity: 1; }
+      80% { transform: translate(-50%, -28px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(0.95); opacity: 0; }
+    }
+    .float-text {
+      position: absolute; pointer-events: none; font-weight: 900; font-size: 13px;
+      padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.92);
+      color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.7);
+      animation: floatPop 1.45s ease-out forwards; white-space: nowrap; z-index: 30;
+    }
+
+    @keyframes camShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 3px); } 40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -2px); } 80% { transform: translate(4px, 2px); }
+    }
+    .shake-now { animation: camShake 0.42s ease-in-out; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 75; background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    #resultScreen { max-width: 780px; margin: 28px auto; padding: 0 14px; }
+
+    .step-calc-bar {
+      padding: 8px 10px; border-radius: 10px; background: var(--bg-sub);
+      border: 1.5px solid var(--border); font-size: 12px; font-weight: 900;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px;
+    }
+    .timeline-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px;
+      border-radius: 10px; background: var(--bg-sub); border: 1.5px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    /* Ver.4: focus on one decision at a time */
+    #gameScreen .side-col { gap: 8px; }
+    #actionConsole { padding: 16px; border: 2px solid #0ea5e9; box-shadow: 0 3px 14px rgba(14,165,233,.12); }
+    #actionConsole h3 { font-size: 17px; }
+    .main-actions { display:grid;grid-template-columns:1fr 1fr;gap:9px; }
+    .main-actions .btn { min-height:58px;font-size:15px;font-weight:900; }
+    .extra-actions { margin-top:12px;border-top:1px solid var(--border);padding-top:9px; }
+    .extra-actions summary, .optional-panel summary { cursor:pointer;font-weight:800;font-size:13px;padding:8px 4px; }
+    .secondary-actions { display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px; }
+    .secondary-actions .btn { min-height:43px; }
+    .optional-panel { padding:8px 12px;flex:0 0 auto; }
+    .optional-panel:not([open]) { min-height:0; }
+    #logList { max-height:140px;overflow-y:auto; }
+    #playersList .player-card { padding:7px 10px; }
+    #setupScreen .role-switch-card { min-height:118px; }
+    #roleOnCard { border:3px solid #0d9488; background:linear-gradient(135deg,#ecfdf5,#dbeafe); }
+    #roleOnCard.selected { box-shadow:0 0 0 3px rgba(13,148,136,.2); }
+    #roleOffCard { opacity:.86; }
+    @media(max-width:720px){.main-actions{grid-template-columns:1fr 1fr}.secondary-actions{grid-template-columns:1fr 1fr}#actionConsole{padding:12px}#setupScreen .role-switch-card{min-height:0}}
+    @media(prefers-color-scheme:dark){#roleOnCard{background:linear-gradient(135deg,#064e3b,#172554);color:#fff}#roleOnCard div{color:inherit!important}}
+
+    .quick-map{display:flex;align-items:stretch;justify-content:space-between;gap:6px;padding:14px 10px;background:linear-gradient(120deg,#e0f2fe,#ecfdf5);border-radius:14px;flex-wrap:nowrap}
+    .quick-step{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:12px 5px;border:2px solid #93c5fd;border-radius:12px;background:#fff;color:#0f172a}
+    .quick-step strong{font-size:clamp(11px,1.4vw,15px);line-height:1.4;overflow-wrap:anywhere}
+    .quick-step small{font-size:clamp(10px,1.1vw,12px);line-height:1.5;color:#475569}
+    .quick-emoji{font-size:clamp(24px,3vw,34px);line-height:1.3}
+    .quick-arrow{align-self:center;color:#0284c7;font-size:clamp(14px,2vw,24px);font-weight:900;flex-shrink:0}
+    .quick-goal{border-color:#10b981;background:#f0fdf4}
+    @media(max-width:640px){.quick-map{display:grid;grid-template-columns:1fr;gap:5px}.quick-arrow{transform:rotate(90deg);font-size:17px}.quick-step{padding:8px}.quick-step strong{font-size:14px}.quick-step small{font-size:12px}.quick-emoji{font-size:25px}}
+
+    /* Ver.5: readable map and progressive reveal */
+    .main-grid { grid-template-columns: minmax(0,1fr); }
+    @media(min-width:1120px) { .main-grid { grid-template-columns:minmax(0,3fr) minmax(270px,.95fr); } }
+    .board-col { padding:10px; }
+    .board-stage { min-height:490px; }
+    .board-aspect { aspect-ratio:auto; width:100%; height:100%; }
+    #boardSvg { width:100%;height:100%;min-height:480px; }
+    .map-stage-label { font-weight:900;font-size:14px;padding:7px 10px;border-radius:9px;background:var(--bg-sub);color:var(--text); }
+    @media(max-width:720px){.board-stage{min-height:360px}.board-aspect{min-height:350px}#boardSvg{min-height:350px}.map-stage-label{font-size:12px}}
+
+    /* Ver.6: large touch targets for resource selection */
+    #modalBox .item-choice {display:flex;justify-content:center;align-items:center;gap:12px;min-height:82px;padding:17px 14px;font-size:19px;font-weight:900;border-width:2px;border-radius:14px;line-height:1.4;text-align:center;white-space:normal;cursor:pointer;}
+    #modalBox .grid-2 {gap:14px;}
+    #modalBox button.btn {min-height:49px;}
+    #actionConsole .item-action {min-height:54px;padding:12px 15px;font-size:16px;border-width:2px;}
+    #actionConsole .secondary-actions .btn {min-height:52px;font-size:14px;}
+    #actionConsole .main-actions .btn {min-height:66px;font-size:16px;}
+    @media(max-width:760px){#modalBox .item-choice{min-height:72px;font-size:18px;}#modalBox .grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
+    @media(max-width:360px){#modalBox .grid-2{grid-template-columns:1fr;}}
+
+    /* Ver.7: consistent color language */
+    #modalBox .item-choice.it-water, #actionConsole .item-action.it-water {background:#dbeafe;color:#1e3a8a;border-color:#2563eb;}
+    #modalBox .item-choice.it-food, #actionConsole .item-action.it-food {background:#fef3c7;color:#78350f;border-color:#d97706;}
+    #modalBox .item-choice.it-firstaid, #actionConsole .item-action.it-firstaid {background:#ffe4e6;color:#881337;border-color:#e11d48;}
+    #modalBox .item-choice.it-bag, #actionConsole .item-action.it-bag {background:#d1fae5;color:#064e3b;border-color:#059669;}
+    #modalBox .item-choice:focus-visible,#actionConsole button:focus-visible {outline:4px solid #7c3aed;outline-offset:3px;}
+    #modalBox .item-choice:active {transform:scale(.98);}
+    #actionConsole .main-actions .btn-primary {background:#2563eb;color:#fff;border-color:#1d4ed8;}
+    #actionConsole .main-actions .btn-sky {background:#0f766e;color:#fff;border-color:#115e59;}
+    #actionConsole .secondary-actions .btn-emerald {background:#d1fae5;color:#065f46;border-color:#059669;}
+    #actionConsole .secondary-actions .btn-amber {background:#fef3c7;color:#78350f;border-color:#d97706;}
+    #actionConsole .secondary-actions .btn-purple {background:#ede9fe;color:#5b21b6;border-color:#7c3aed;}
+    #unlockScene {position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.86);padding:18px;color:white;}
+    #unlockScene.hidden {display:none!important;}
+    .unlock-card {width:min(540px,100%);padding:30px 22px;text-align:center;border:2px solid #34d399;border-radius:24px;background:linear-gradient(145deg,#064e3b,#0f172a);box-shadow:0 0 50px #34d39966;animation:unlockEnter .55s ease-out;}
+    .unlock-symbol {font-size:72px;line-height:1.25;animation:unlockPop 1s ease-out;}
+    .unlock-card h2 {font-size:clamp(23px,5vw,34px);margin:12px 0;color:#a7f3d0;}
+    .unlock-items {display:flex;justify-content:center;gap:12px;margin:17px 0;font-size:31px;}
+    .unlock-items span {display:inline-flex;align-items:center;justify-content:center;background:#ffffff24;border:1px solid #a7f3d0;border-radius:12px;width:53px;height:53px;animation:unlockPop .65s ease-out both;}
+    .unlock-items span:nth-child(2){animation-delay:.12s}.unlock-items span:nth-child(3){animation-delay:.24s}.unlock-items span:nth-child(4){animation-delay:.36s}
+    #unlockContinue {min-height:54px;min-width:180px;font-size:17px;font-weight:900;background:#34d399;color:#052e16;border:2px solid #6ee7b7;border-radius:12px;cursor:pointer;}
+    #unlockContinue:focus-visible {outline:4px solid white;outline-offset:3px;}
+    @keyframes unlockEnter {from{opacity:0;transform:translateY(25px) scale(.94)}to{opacity:1;transform:none}}
+    @keyframes unlockPop {0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+    @media(prefers-reduced-motion:reduce){.unlock-card,.unlock-symbol,.unlock-items span{animation:none!important}}
+  </style>
+</head>
+<body data-mood="0" data-scenario="rain">
+  <div id="dangerVignette"></div>
+  <div id="lightningOverlay"></div>
+  <div id="redFlashOverlay"></div>
+  <div id="cutinBanner" class="hidden"></div>
+
+  <!-- ==================== 1. 初期設定画面 ==================== -->
+  <section id="setupScreen">
+    <div class="panel" style="overflow:hidden;">
+      <div class="setup-hero">
+        <div>
+          <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.22);font-size:12px;font-weight:900;margin-bottom:6px;">
+            協力型脱出ボードゲーム・2〜4人プレイ
+          </div>
+          <h1 style="margin:0;font-size:34px;font-weight:900;letter-spacing:-0.02em;">ソナエダッシュDX</h1>
+          <p style="margin:4px 0 0;font-size:13.5px;font-weight:700;opacity:0.96;">
+            仲間と防災用品を集めて橋ゲートを開通！みんなで高台のひなん所を目指そう！
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="openGuideModal(0)" class="btn btn-amber" style="font-size:13.5px;padding:10px 16px;">📖 あそびかた（4ページ図解）</button>
+          <button type="button" onclick="toggleMute()" id="setupMuteBtn" class="btn btn-ghost" style="background:#fff;color:#0f172a;">🔊 音：オン</button>
+        </div>
+      </div>
+
+      <div class="setup-body">
+        <!-- ゲームの全体イメージ図（インラインSVGイラスト図解） -->
+        <div class="hero-diagram-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:13px;font-weight:900;color:#0369a1;">🗺️ ひと目でわかる！ソナエダッシュDXの冒険マップ</span>
+            <span style="font-size:11.5px;font-weight:800;color:#0f766e;">左から右へみんなで協力して進む、一方通行サバイバル！</span>
+          </div>
+          <div class="quick-map" role="img" aria-label="出発して物資を4種類集め、橋ゲートを開き、全員で高台のゴールへ進む">
+            <div class="quick-step"><span class="quick-emoji">🏠</span><strong>① 出発</strong><small>みんなでスタート</small></div>
+            <span class="quick-arrow" aria-hidden="true">➜</span>
+            <div class="quick-step"><span class="quick-emoji">🎒</span><strong>② 物資を集める</strong><small>水・食料・救急・袋</small></div>
+            <span class="quick-arrow" aria-hidden="true">➜</span>
+            <div class="quick-step"><span class="quick-emoji">🌉</span><strong>③ ロック解除</strong><small>4種類を確認して解除</small></div>
+            <span class="quick-arrow" aria-hidden="true">➜</span>
+            <div class="quick-step quick-goal"><span class="quick-emoji">🏁</span><strong>④ 全員ゴール！</strong><small>危険度が限界になる前に</small></div>
+          </div>
+        </div>
+
+        <!-- 役割カード選択（目立つ2択スイッチ・初期OFF） -->
+        <div>
+          <h2 class="sec-title"><span class="sec-num">1</span> ルールモード選択（役割カード）</h2>
+          <div class="grid-2">
+            <button type="button" id="roleOffCard" onclick="setUseRoles(false)" class="role-switch-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:15.5px;font-weight:900;">🌱 お試しモード</span>
+                <span class="pill" style="background:#0284c7;color:#fff;border-color:#0284c7;font-size:11px;">初めての方へ</span>
+              </div>
+              <div style="font-size:12px;color:#475569;margin-top:4px;font-weight:700;">
+                役職なしでルールを覚える入門版。まずは気軽に体験！
+              </div>
+            </button>
+            <button type="button" id="roleOnCard" onclick="setUseRoles(true)" class="role-switch-card selected">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:15.5px;font-weight:900;">⭐ おすすめ！ 役職チャレンジ</span>
+                
+              </div>
+              <div style="font-size:12px;color:#475569;margin-top:4px;font-weight:700;">
+                6つの個性と切り札で協力！ いつもより手強い脱出に挑もう
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;gap:18px;">
+          <!-- 左：人数・メンバー -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <h2 class="sec-title" style="margin:0;"><span class="sec-num">2</span> プレイ人数・メンバー</h2>
+              <div style="display:flex;gap:6px;">
+                <button type="button" onclick="setPlayerCount(2)" id="cnt2" class="btn btn-sky" style="padding:5px 12px;">2人</button>
+                <button type="button" onclick="setPlayerCount(3)" id="cnt3" class="btn btn-ghost" style="padding:5px 12px;">3人</button>
+                <button type="button" onclick="setPlayerCount(4)" id="cnt4" class="btn btn-ghost" style="padding:5px 12px;">4人</button>
+              </div>
+            </div>
+            <div id="setupStockHint" style="font-size:11.5px;font-weight:800;color:var(--text-sub);margin-bottom:8px;">
+              ※ 2人プレイ：物資マスの在庫は1個（●）になります
+            </div>
+            <div id="setupPlayersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <!-- 右：シナリオ・難易度・スタート -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <h2 class="sec-title"><span class="sec-num">3</span> 災害シナリオ</h2>
+              <div style="display:flex;flex-direction:column;gap:7px;" id="scenarioCards">
+                <button type="button" class="choice-card selected" data-sc="rain" onclick="pickScenario('rain')" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-weight:900;font-size:14px;">🌧️ 大雨・洪水（基本）</span>
+                  <span style="font-size:11.5px;font-weight:800;color:#475569;">表面マップ ／ 増水＆橋崩落</span>
+                </button>
+                <button type="button" class="choice-card" data-sc="typhoon" onclick="pickScenario('typhoon')" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-weight:900;font-size:14px;">🌀 台風・暴風域</span>
+                  <span style="font-size:11.5px;font-weight:800;color:#475569;">表面マップ ／ 次災害を常時予告</span>
+                </button>
+                <button type="button" class="choice-card" data-sc="quake" onclick="pickScenario('quake')" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-weight:900;font-size:14px;">🔥 地震・火災</span>
+                  <span style="font-size:11.5px;font-weight:800;color:#475569;">裏面マップ ／ 初期危険1＆消火</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <h2 class="sec-title" style="margin:0;"><span class="sec-num">4</span> むずかしさ</h2>
+                <span id="roleDiffBadge" class="pill hidden" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;font-size:11px;">⚡ 上級補正：危険度上限 -2（むずかしいは -1）</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;" id="diffList">
+                <button type="button" class="choice-card" data-diff="easy" onclick="pickDiff('easy')" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-weight:900;color:#059669;font-size:14px;">やさしい</span>
+                  <span id="diffEasySub" style="font-size:11.5px;font-weight:800;color:#475569;">危険上限 11 ／ 初期危険 0</span>
+                </button>
+                <button type="button" class="choice-card selected" data-diff="normal" onclick="pickDiff('normal')" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-weight:900;color:#d97706;font-size:14px;">ふつう（おすすめ）</span>
+                  <span id="diffNormalSub" style="font-size:11.5px;font-weight:800;color:#475569;">危険上限 9 ／ 2人は初期危険 1</span>
+                </button>
+                <button type="button" class="choice-card" data-diff="hard" onclick="pickDiff('hard')" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-weight:900;color:#dc2626;font-size:14px;">むずかしい</span>
+                  <span id="diffHardSub" style="font-size:11.5px;font-weight:800;color:#475569;">危険上限 7 ／ 2人は初期危険 1</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" onclick="startGame(false)" class="btn btn-primary" style="width:100%;padding:16px;font-size:18px;border-radius:16px;">
+              🎲 ゲームスタート！
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 導入エピソード演出 ==================== -->
+  <div id="episodeOverlay" class="hidden">
+    <div class="episode-box" onclick="advanceEpisode()">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span id="epBadge" class="pill" style="background:#0284c7;color:#fff;border-color:#38bdf8;"></span>
+        <button type="button" onclick="event.stopPropagation();skipEpisode();" class="btn btn-ghost" style="padding:5px 12px;font-size:12px;">スキップ ⏭</button>
+      </div>
+      <div id="epIcon" style="font-size:48px;text-align:center;margin:6px 0;"></div>
+      <h2 id="epTitle" style="margin:0 0 10px;text-align:center;font-size:22px;font-weight:900;color:#7dd3fc;"></h2>
+      <p id="epText" style="margin:0 0 18px;font-size:15px;line-height:1.75;min-height:80px;font-weight:700;color:#f8fafc;"></p>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#94a3b8;font-weight:800;">
+        <span id="epStep"></span>
+        <span style="color:#38bdf8;">クリック / Enter でつぎへ ▶</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. メインゲーム画面 ==================== -->
+  <section id="gameScreen" class="hidden">
+    <header class="panel hud-header">
+      <div class="hud-row">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <span style="font-weight:900;font-size:16px;">🗺️ ソナエダッシュDX</span>
+          <span id="hudScenario" class="pill"></span>
+          <span id="hudRound" class="pill"></span>
+          <span id="hudWave" class="pill"></span>
+          <span id="hudGateBadge" class="pill"></span>
+          <span id="hudForecast" class="pill hidden" style="border-color:#0284c7;"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" onclick="toggleMute()" id="hudMuteBtn" class="btn btn-ghost" style="padding:5px 10px;font-size:12px;">🔊 音：オン</button>
+          <button type="button" onclick="openGuideModal(0)" class="btn btn-amber" style="padding:5px 10px;font-size:12px;">📖 あそびかた</button>
+          <button type="button" onclick="confirmTitle()" class="btn btn-ghost" style="padding:5px 10px;font-size:12px;">↺ タイトル</button>
+        </div>
+      </div>
+
+      <div class="hud-row">
+        <div id="hudNav" class="pill" style="flex:1 1 300px;justify-content:flex-start;padding:6px 12px;border-radius:10px;border-color:var(--accent);font-size:12.5px;"></div>
+        <div class="gauge-wrap">
+          <span id="hudMoodPill" class="pill" style="flex-shrink:0;"></span>
+          <div id="hudGauge" class="gauge-grid"></div>
+          <div id="hudMods" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- 左：26マスSVG盤面 -->
+      <div class="panel board-col">
+        <div id="mapStageLabel" class="map-stage-label" aria-live="polite">🔎 探索エリア</div>
+        <div class="board-stage">
+          <div class="board-aspect">
+            <svg id="boardSvg" viewBox="0 0 1140 560"></svg>
+            <canvas id="fxCanvas"></canvas>
+            <div id="floatLayer"></div>
+            <div id="hoverPreviewCard" class="hidden"></div>
+          </div>
+        </div>
+        <div class="board-footer">
+          <div class="phase-strip">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <span style="color:var(--text-sub);">サプライ残：</span>
+              <span id="supWater" class="item-chip it-water">💧水 12</span>
+              <span id="supFood" class="item-chip it-food">🥫食料 12</span>
+              <span id="supFirstaid" class="item-chip it-firstaid">🩹救急 8</span>
+              <span id="supBag" class="item-chip it-bag">🎒袋 8</span>
+            </div>
+            <div id="phaseSteps" style="display:flex;align-items:center;gap:6px;font-size:11px;">
+              <span id="ph1" class="pill" style="padding:2px 8px;">1. みんなの行動</span>
+              <span>→</span>
+              <span id="ph2" class="pill" style="padding:2px 8px;">2. 食事タイム</span>
+              <span>→</span>
+              <span id="ph3" class="pill" style="padding:2px 8px;">3. 災害カード</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：操作コンソール・メンバー一覧・ログ -->
+      <div class="side-col">
+        <div id="actionConsole" class="panel"></div>
+
+        <div class="panel players-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-shrink:0;">
+            <span style="font-size:12px;font-weight:900;">👥 メンバー状況</span>
+            <span id="turnProgressPill" class="pill" style="font-size:11px;padding:2px 8px;"></span>
+          </div>
+          <div id="playersList"></div>
+        </div>
+
+        <details class="panel log-panel optional-panel"><summary>📝 できごと履歴を見る</summary><div id="logList"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. リザルト画面 ==================== -->
+  <section id="resultScreen" class="hidden">
+    <div id="resultCard" class="panel" style="overflow:hidden;"></div>
+  </section>
+
+  <!-- ==================== 汎用モーダル ==================== -->
+  <div id="unlockScene" class="hidden" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+    <div class="unlock-card">
+      <div class="unlock-symbol" aria-hidden="true">🔓</div>
+      <h2 id="unlockTitle">ゲートのロック解除！</h2>
+      <p>チームで4種類の物資を確認！</p>
+      <div class="unlock-items" aria-label="水・食料・救急セット・持ち出し袋"><span>💧</span><span>🥫</span><span>🩹</span><span>🎒</span></div>
+      <p>物資はそのまま使えるよ。新しいエリアへ進もう！</p>
+      <button id="unlockContinue" type="button" onclick="closeUnlockScene()">マップを開く ➜</button>
+    </div>
+  </div>
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalBox" class="panel modal-box"></div>
+  </div>
+
+  <!-- ==================== 4ページ・スライド式あそびかたガイド ==================== -->
+  <div id="guideModal" class="modal-backdrop hidden">
+    <div class="panel modal-box" style="max-width:620px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:12px;">
+        <h2 id="guideTitle" style="margin:0;font-size:18px;font-weight:900;"></h2>
+        <button type="button" onclick="closeGuideModal()" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
+      </div>
+      <div id="guideBody" style="min-height:220px;font-size:13px;line-height:1.65;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:8px;">
+        <button type="button" id="guidePrev" onclick="openGuideModal(guidePage - 1)" class="btn btn-ghost">◀ まえへ</button>
+        <span id="guidePager" class="pill">1 / 4</span>
+        <button type="button" id="guideNext" onclick="openGuideModal(guidePage + 1)" class="btn btn-sky">つぎへ ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio API 効果音
+    // =========================================================================
+    const SFX = {
+      ctx: null, muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur);
+      },
+      click() { this.tone(520, 0.04, 'sine', 0.05); },
+      chime() { [523, 659, 587, 392].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'sine', 0.08), i * 180)); },
+      dice() { for (let i = 0; i < 4; i++) setTimeout(() => this.tone(260 + Math.random() * 280, 0.05, 'triangle', 0.08), i * 48); },
+      step() { this.tone(410, 0.07, 'sine', 0.09, 260); },
+      chain() { this.tone(580, 0.09, 'triangle', 0.09, 780); },
+      dash() { this.tone(300, 0.2, 'triangle', 0.1, 780); },
+      gain() { this.tone(523, 0.08, 'sine', 0.09); setTimeout(() => this.tone(784, 0.14, 'sine', 0.1), 75); },
+      pass() { this.tone(440, 0.09, 'triangle', 0.08, 660); },
+      gateOpen() { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.11), i * 80)); },
+      warn() { this.tone(180, 0.22, 'sawtooth', 0.1, 130); setTimeout(() => this.tone(160, 0.28, 'sawtooth', 0.1, 110), 140); },
+      collapse() { this.tone(95, 0.55, 'sawtooth', 0.13, 38); setTimeout(() => this.tone(70, 0.45, 'square', 0.08, 32), 120); },
+      win() { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => setTimeout(() => this.tone(f, 0.24, 'triangle', 0.1), i * 90)); },
+      lose() { [330, 293, 261, 196].forEach((f, i) => setTimeout(() => this.tone(f, 0.3, 'sine', 0.1), i * 130)); }
+    };
+
+    function toggleMute() {
+      SFX.muted = !SFX.muted;
+      const txt = SFX.muted ? '🔇 音：オフ' : '🔊 音：オン';
+      ['setupMuteBtn', 'hudMuteBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+    }
+
+    // =========================================================================
+    // 2. マスターデータ（用品・6種役割・26マス表裏・エッジ・3シナリオ災害デッキ）
+    // =========================================================================
+    const ITEMS = {
+      water:    { id:'water',    name:'水',         icon:'💧', cls:'it-water' },
+      food:     { id:'food',     name:'食料',       icon:'🥫', cls:'it-food' },
+      firstaid: { id:'firstaid', name:'救急セット', icon:'🩹', cls:'it-firstaid' },
+      bag:      { id:'bag',      name:'持ち出し袋', icon:'🎒', cls:'it-bag' }
+    };
+    const ITEM_KEYS = ['water', 'food', 'firstaid', 'bag'];
+
+    const ROLES = {
+      rescue:   { id:'rescue',   name:'レスキュー隊員', icon:'🚒', desc:'水3枚重さ無効／切り札：同じマスの仲間1人を回復' },
+      nurse:    { id:'nurse',    name:'救命ナース',     icon:'🩺', desc:'救急セットで回復するとき消費しない（ゲーム中1回）／切り札：自分と同じマスの仲間を全員回復' },
+      weather:  { id:'weather',  name:'気象予報士',     icon:'📡', desc:'各ラウンド最初に次の災害を確認／切り札：次の災害カードを山札の底へ送る' },
+      cook:     { id:'cook',     name:'コック',         icon:'🍳', desc:'「備える」で食料を選ぶと追加1枚（ゲーム中1回）／切り札：同じマスの仲間に食料1枚ずつ配る' },
+      engineer: { id:'engineer', name:'エンジニア',     icon:'🔧', desc:'水なし消火（ゲーム中1回）／切り札：崩落した下の橋を1R復旧or即消火1か所' },
+      scout:    { id:'scout',    name:'スカウト',       icon:'🏃', desc:'ダッシュ時に+1歩（ゲーム中1回）／切り札：次の移動で+1歩' }
+    };
+    const ROLE_KEYS = Object.keys(ROLES);
+
+    const COLORS = [
+      { hex:'#ef4444', name:'赤' },
+      { hex:'#2563eb', name:'青' },
+      { hex:'#16a34a', name:'緑' },
+      { hex:'#f59e0b', name:'黄' }
+    ];
+
+    const SCENARIOS = {
+      rain:    { id:'rain',    name:'大雨・洪水',   icon:'🌧️', boardName:'表面：川と橋のまち',     isQuake:false },
+      typhoon: { id:'typhoon', name:'台風・暴風域', icon:'🌀', boardName:'表面：川と橋のまち',     isQuake:false },
+      quake:   { id:'quake',   name:'地震・火災',   icon:'🔥', boardName:'裏面：路地と大通りのまち', isQuake:true }
+    };
+
+    const NODE_DEFS = [
+      { id:'S',    x:55,   y:285, zone:'start', name:'まちのスタート', qName:'広場スタート', icon:'🏠', sub:'スタート' },
+      // 川沿い特急 / せまい路地（4歩でG2、在庫常に1、袋なし）
+      { id:'R1',   x:210,  y:462, zone:'low',   name:'川沿い東',     qName:'せまい路地東', icon:'🩹', sub:'救急+1/水+1', gains:['firstaid','water'], hasStock:true, alwaysOne:true },
+      { id:'R2',   x:410,  y:462, zone:'low',   name:'河川敷道',     qName:'木造路地',     icon:'🩹', sub:'救急+1/食+1', gains:['firstaid','food'],  hasStock:true, alwaysOne:true },
+      { id:'R3',   x:605,  y:462, zone:'low',   name:'水門まえ',     qName:'路地出口',     icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true, alwaysOne:true },
+      // 住宅通り / 中央通り（6歩でG1）
+      { id:'M1',   x:165,  y:285, zone:'mid',   name:'ご近所広場',   qName:'中央パン屋',   icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
+      { id:'M2',   x:285,  y:285, zone:'mid',   name:'町内診療所',   qName:'中央薬局',     icon:'🩹', sub:'救急+1',      gains:['firstaid'],         hasStock:true },
+      { id:'M3',   x:410,  y:285, zone:'mid',   name:'大雨エリア',   qName:'ブロック塀',   icon:'🌧️', qIcon:'🧱', sub:'危険+1', dangerPlus:1 },
+      { id:'M4',   x:535,  y:285, zone:'mid',   name:'駅前給水',     qName:'中央給水所',   icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
+      { id:'M5',   x:660,  y:285, zone:'mid',   name:'防災倉庫前',   qName:'中央倉庫',     icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
+      // 商店街 / 広い大通り（8歩でG1、救急なし）
+      { id:'H1',   x:148,  y:92,  zone:'high',  name:'商店街入口',   qName:'大通り入口',   icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
+      { id:'H2',   x:236,  y:78,  zone:'high',  name:'アウトドア店', qName:'スポーツ店',   icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
+      { id:'H3',   x:324,  y:78,  zone:'high',  name:'スーパー',     qName:'大型スーパー', icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
+      { id:'H4',   x:412,  y:78,  zone:'high',  name:'給水スタンド', qName:'公園給水',     icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
+      { id:'H5',   x:500,  y:78,  zone:'high',  name:'ホーム店',     qName:'ホーム店',     icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
+      { id:'H6',   x:588,  y:78,  zone:'high',  name:'商店街広場',   qName:'大通り広場',   icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
+      { id:'H7',   x:676,  y:106, zone:'high',  name:'商店街出口',   qName:'備蓄倉庫',     icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
+      // ゲート
+      { id:'G1',   x:780,  y:205, zone:'gate',  name:'上の橋',       qName:'北の門',       icon:'🏗️', sub:'安全ゲート',  isGate:true },
+      { id:'G2',   x:780,  y:420, zone:'gate',  name:'下の橋',       qName:'南の門',       icon:'🌉', sub:'危5崩落',     isGate:true, collapsible:true },
+      // 高台エリア（通過マスもすべて発動）
+      { id:'A1',   x:915,  y:390, zone:'cliff', name:'崖くずれ',     qName:'がれき道',     icon:'🪨', sub:'救急1/危+1',  highland:'A1' },
+      { id:'A2',   x:1025, y:352, zone:'cliff', name:'くらやみ坂',   qName:'けむり坂',     icon:'🔦', sub:'袋所持/危+1', highland:'A2' },
+      { id:'B1',   x:882,  y:120, zone:'hill',  name:'きゅうな坂',   qName:'きゅうな坂',   icon:'🪜', sub:'水食1/危+1',  highland:'B1' },
+      { id:'B2',   x:966,  y:82,  zone:'hill',  name:'物資おきば',   qName:'物資おきば',   icon:'🎁', sub:'好き1(在庫1)',highland:'B2', hasStock:true, alwaysOne:true },
+      { id:'B3',   x:1052, y:126, zone:'hill',  name:'見晴らし台',   qName:'見晴らし台',   icon:'⛰️', sub:'先着1 危-1',  highland:'B3' },
+      { id:'B4',   x:985,  y:202, zone:'hill',  name:'救護所',       qName:'救護所',       icon:'💖', sub:'全員回復',    highland:'B4' },
+      { id:'GOAL', x:1072, y:260, zone:'goal',  name:'高台ひなん所', qName:'高台ひなん所', icon:'🏁', sub:'ゴール！',    isGoal:true }
+    ];
+    const NODES = Object.fromEntries(NODE_DEFS.map(n => [n.id, n]));
+    const PRE_GATE_IDS  = new Set(['S','R1','R2','R3','M1','M2','M3','M4','M5','H1','H2','H3','H4','H5','H6','H7']);
+    const POST_GATE_IDS = new Set(['A1','A2','B1','B2','B3','B4','GOAL']);
+
+    const DIRECTED_EDGES = [
+      ['S','R1'],['S','M1'],['S','H1'],
+      ['R1','R2'],['R2','R3'],['R3','G2'],
+      ['M1','M2'],['M2','M3'],['M3','M4'],['M4','M5'],['M5','G1'],
+      ['H1','H2'],['H2','H3'],['H3','H4'],['H4','H5'],['H5','H6'],['H6','H7'],['H7','G1'],
+      ['R1','M2'],['R2','M4'],['R3','M5'],['M2','R3'],['M4','G2'],['M2','H4'],['H4','M4'],['H6','M5'],
+      ['G2','A1'],['G2','B1'],['G1','A1'],['G1','B1'],
+      ['A1','A2'],['A2','GOAL'],
+      ['B1','B2'],['B2','B3'],['B3','B4'],['B4','GOAL']
+    ];
+
+    // 3段階災害デッキ（基本16枚・台風12枚・地震12枚）
+    const DECK_RAIN = [
+      { id:'R01', wave:1, type:'disaster', icon:'🌧️', title:'強い雨が降り出す', danger:1, text:'危険度+1。これからの増水に注意しよう！' },
+      { id:'R02', wave:1, type:'disaster', icon:'📱', title:'デマ情報が拡散', danger:1, eff:'minus1', text:'危険度+1。次ラウンドは全員の移動-1歩。' },
+      { id:'R03', wave:1, type:'disaster', icon:'🤝', title:'ご近所の助け合い', danger:0, eff:'allFood', text:'危険度なし！ゴール前の全員に🥫食料+1！' },
+      { id:'R04', wave:1, type:'decision', icon:'📢', title:'【判断】早めの避難呼びかけ', text:'まだ雨は弱いが、急いで進むか準備を整えるか？',
+        A:{ label:'A 一気に急ぐ', desc:'危険度+1。次ラウンド全員の移動+1歩！', danger:1, eff:'plus1' },
+        B:{ label:'B 慎重に備える', desc:'危険度0。全員に💧水+1、次ラウンド移動-1歩。', danger:0, eff:'allWaterMinus1' } },
+      { id:'R05', wave:2, type:'disaster', icon:'⛈️', title:'線状降水帯が直撃！', danger:2, text:'激しい豪雨！危険度+2！' },
+      { id:'R06', wave:2, type:'disaster', icon:'🔦', title:'広域停電が発生', danger:1, eff:'blackout', text:'危険度+1。次ラウンドは🩹救急使用不可＆🎒袋なしは移動-1歩！' },
+      { id:'R07', wave:2, type:'disaster', icon:'🚰', title:'断水が発生', danger:1, eff:'waterOrExhaust', text:'危険度+1。ゴール前の全員は💧水を1枚消費（なければヘトヘト！）。' },
+      { id:'R08', wave:2, type:'disaster', icon:'🌊', title:'低地かん水警報', danger:1, eff:'lowExhaust', text:'危険度+1。川沿い(R1〜R3)にいる全員がヘトヘト！' },
+      { id:'R09', wave:2, type:'disaster', icon:'🤕', title:'転倒で負傷者発生', danger:1, eff:'injureOne', text:'危険度+1。🩹救急セットを持たない仲間1人がヘトヘト！' },
+      { id:'R10', wave:2, type:'decision', icon:'🚧', title:'【判断】ぬかるんだ近道', text:'足元が悪いが、強行移動して時間を稼ぐ？',
+        A:{ label:'A 強行移動する', desc:'危険度+1。次ラウンド全員+1歩。救急なしはヘトヘト。', danger:1, eff:'rushRisk' },
+        B:{ label:'B 慎重に行動する', desc:'危険度0。次ラウンド全員の移動-1歩。', danger:0, eff:'minus1' } },
+      { id:'R11', wave:3, type:'disaster', icon:'🌊', title:'川の水位が急上昇！', danger:1, eff:'preGateExtra', text:'危険度+1。まだ橋の手前にいる人がいればさらに危険度+1！' },
+      { id:'R12', wave:3, type:'disaster', icon:'🪨', title:'土砂崩れの予兆', danger:2, text:'山肌が崩れ始めた！危険度+2！' },
+      { id:'R13', wave:3, type:'disaster', icon:'🌤️', title:'つかの間の晴れ間', danger:-1, eff:'plus1', text:'危険度-1！さらに次ラウンド全員の移動+1歩！' },
+      { id:'R14', wave:3, type:'disaster', icon:'🚁', title:'救援物資が到着', danger:0, eff:'allChoice', text:'危険度なし！ゴール前の全員が好きな物資を1枚入手！' },
+      { id:'R15', wave:3, type:'decision', icon:'🆘', title:'【判断】取り残された住民', text:'近くで助けを求める声が聞こえる！',
+        A:{ label:'A みんなで助ける', desc:'全員水or食1枚消費＆次R移動-1歩 → 危険度-1！', danger:-1, eff:'helpCost' },
+        B:{ label:'B 避難を最優先する', desc:'危険度+1。次ラウンド全員の移動+1歩。', danger:1, eff:'plus1' } },
+      { id:'R16', wave:3, type:'decision', icon:'🌃', title:'【判断】夜間の暴風雨', text:'視界が真っ暗になった！どう動く？',
+        A:{ label:'A 照明で安全待機', desc:'全員のヘトヘト回復！次ラウンド全員-1歩。', danger:0, eff:'healMinus1' },
+        B:{ label:'B 暗闇を突破する', desc:'危険度+1。🎒袋がない人は次ラウンド移動-1歩。', danger:1, eff:'noBagMinus1' } }
+    ];
+
+    const DECK_TYPHOON = [
+      { id:'T01', wave:1, type:'disaster', icon:'🌀', title:'強風域に入る', danger:1, text:'危険度+1。風が強まってきた！' },
+      { id:'T02', wave:1, type:'disaster', icon:'📡', title:'台風進路予報', danger:0, eff:'allWaterMinus1', text:'危険度0。全員💧水+1、次ラウンド移動-1歩。' },
+      { id:'T03', wave:1, type:'decision', icon:'🪟', title:'【判断】飛来物に注意', text:'看板が揺れている！どうする？',
+        A:{ label:'A 走り抜ける', desc:'危険度+1。次ラウンド全員+1歩！', danger:1, eff:'plus1' },
+        B:{ label:'B 屋内たいひ', desc:'危険度0。全員🥫食料+1。', danger:0, eff:'allFood' } },
+      { id:'T04', wave:1, type:'disaster', icon:'🌧️', title:'吹きつける横なぐりの雨', danger:1, eff:'noBagMinus1', text:'危険度+1。🎒袋がない人は次ラウンド移動-1歩。' },
+      { id:'T05', wave:2, type:'disaster', icon:'🌪️', title:'暴風域に突入！', danger:2, text:'猛烈な暴風！危険度+2！' },
+      { id:'T06', wave:2, type:'disaster', icon:'🔦', title:'電柱が倒れて停電', danger:1, eff:'blackout', text:'危険度+1。次ラウンド🩹救急不可＆🎒袋なし-1歩。' },
+      { id:'T07', wave:2, type:'disaster', icon:'🌊', title:'高潮＆河川増水', danger:1, eff:'lowExhaust', text:'危険度+1。川沿い(R1〜R3)にいる全員がヘトヘト！' },
+      { id:'T08', wave:2, type:'decision', icon:'🌬️', title:'【判断】強風の合間', text:'風がすこし弱まった！今がチャンス？',
+        A:{ label:'A 一気に進む', desc:'危険度+1。次ラウンド全員+1歩！', danger:1, eff:'plus1' },
+        B:{ label:'B 体勢を整える', desc:'危険度0。全員のヘトヘト回復！', danger:0, eff:'healMinus1' } },
+      { id:'T09', wave:3, type:'disaster', icon:'🌀', title:'台風の目！', danger:-1, eff:'plus1', text:'一瞬の静けさ！危険度-1＆次ラウンド全員+1歩！' },
+      { id:'T10', wave:3, type:'disaster', icon:'⛈️', title:'吹き返しの暴風！', danger:2, text:'再び猛烈な暴風雨！危険度+2！' },
+      { id:'T11', wave:3, type:'disaster', icon:'🌊', title:'はんらん危険水位', danger:1, eff:'preGateExtra', text:'危険度+1。橋手前に人がいればさらに危険度+1！' },
+      { id:'T12', wave:3, type:'disaster', icon:'🚁', title:'風がおさまり救援到着', danger:0, eff:'allChoice', text:'危険度なし！ゴール前の全員が好きな物資を1枚入手！' }
+    ];
+
+    const DECK_QUAKE = [
+      { id:'Q01', wave:1, type:'disaster', icon:'📳', title:'強い余震が発生', danger:1, eff:'spreadFire', text:'危険度+1＆火災が1マス広がる！' },
+      { id:'Q02', wave:1, type:'disaster', icon:'🤝', title:'町内会の炊き出し', danger:0, eff:'allFood', text:'危険度なし！ゴール前の全員に🥫食料+1！' },
+      { id:'Q03', wave:1, type:'decision', icon:'🧱', title:'【判断】ひび割れた塀', text:'余震で崩れそうだ。どうする？',
+        A:{ label:'A すばやく通過', desc:'危険度+1。次ラウンド全員+1歩。', danger:1, eff:'plus1' },
+        B:{ label:'B 遠回りして安全確認', desc:'危険度0。次ラウンド全員-1歩。', danger:0, eff:'minus1' } },
+      { id:'Q04', wave:1, type:'disaster', icon:'🚰', title:'水道管が破裂', danger:1, eff:'waterOrExhaust', text:'危険度+1。ゴール前の全員は💧水を1枚消費（なければヘトヘト）。' },
+      { id:'Q05', wave:2, type:'disaster', icon:'🔥', title:'路地で延焼拡大！', danger:1, eff:'spreadFire', text:'危険度+1＆火災が1マス広がる！' },
+      { id:'Q06', wave:2, type:'disaster', icon:'🔦', title:'停電とガス漏れ', danger:1, eff:'blackout', text:'危険度+1。次ラウンド🩹救急不可＆🎒袋なし-1歩。' },
+      { id:'Q07', wave:2, type:'disaster', icon:'🤕', title:'落下物でケガ', danger:1, eff:'injureOne', text:'危険度+1。🩹救急セットを持たない1人がヘトヘト！' },
+      { id:'Q08', wave:2, type:'decision', icon:'🚒', title:'【判断】初期消火を手伝う？', text:'近くのボヤを消せそうだ！',
+        A:{ label:'A バケツリレーで消火', desc:'火災を1つ消火＆危険度-1！次ラウンド-1歩。', danger:-1, eff:'extinguishOne' },
+        B:{ label:'B 避難を優先', desc:'危険度+1。次ラウンド全員+1歩。', danger:1, eff:'plus1' } },
+      { id:'Q09', wave:3, type:'disaster', icon:'🔥', title:'火の粉が舞う！', danger:2, eff:'spreadFire', text:'危険度+2＆火災が1マス広がる！' },
+      { id:'Q10', wave:3, type:'disaster', icon:'📳', title:'大きな余震！', danger:1, eff:'preGateExtra', text:'危険度+1。門の手前に人がいればさらに危険度+1！' },
+      { id:'Q11', wave:3, type:'disaster', icon:'🚁', title:'消防ヘリが支援', danger:-1, eff:'extinguishOne', text:'危険度-1＆火災を1つ消火！' },
+      { id:'Q12', wave:3, type:'disaster', icon:'🎁', title:'避難所から物資支援', danger:0, eff:'allChoice', text:'危険度なし！ゴール前の全員が好きな物資を1枚入手！' }
+    ];
+
+    // =========================================================================
+    // 3. 初期設定画面の制御
+    // =========================================================================
+    const setup = {
+      count: 2,
+      scenario: 'rain',
+      diff: 'normal',
+      useRoles: true,
+      players: [
+        { name:'プレイヤー1', ai:false, role:'rescue' },
+        { name:'プレイヤー2', ai:false, role:'nurse' },
+        { name:'プレイヤー3', ai:false, role:'weather' },
+        { name:'プレイヤー4', ai:false, role:'scout' }
+      ]
+    };
+
+    function setUseRoles(flag) {
+      SFX.click();
+      setup.useRoles = flag;
+      document.getElementById('roleOffCard').classList.toggle('selected', !flag);
+      document.getElementById('roleOnCard').classList.toggle('selected', flag);
+      const badge = document.getElementById('roleDiffBadge');
+      if (badge) badge.classList.toggle('hidden', !flag);
+      document.getElementById('diffEasySub').textContent   = flag ? '危険上限 9 ／ 初期危険 0' : '危険上限 11 ／ 初期危険 0';
+      document.getElementById('diffNormalSub').textContent = flag ? '危険上限 7 ／ 2人は初期危険 1' : '危険上限 9 ／ 2人は初期危険 1';
+      document.getElementById('diffHardSub').textContent   = flag ? '危険上限 6 ／ 2人は初期危険 1' : '危険上限 7 ／ 2人は初期危険 1';
+      renderSetupPlayers();
+    }
+
+    function setPlayerCount(n) {
+      SFX.click();
+      setup.count = n;
+      [2,3,4].forEach(c => {
+        const b = document.getElementById(`cnt${c}`);
+        b.className = c === n ? 'btn btn-sky' : 'btn btn-ghost';
+        b.style.padding = '5px 12px';
+      });
+      document.getElementById('setupStockHint').textContent = n === 2
+        ? '※ 2人プレイ：物資マスの在庫は1個（●）になります'
+        : '※ 3〜4人プレイ：通常マス在庫2個（●●）、川沿い特急(R1〜R3)とB2は常に1個（●）';
+      renderSetupPlayers();
+    }
+
+    function pickScenario(sc) {
+      SFX.click();
+      setup.scenario = sc;
+      document.querySelectorAll('#scenarioCards .choice-card').forEach(el => {
+        el.classList.toggle('selected', el.dataset.sc === sc);
+      });
+    }
+
+    function pickDiff(d) {
+      SFX.click();
+      setup.diff = d;
+      document.querySelectorAll('#diffList .choice-card').forEach(el => {
+        el.classList.toggle('selected', el.dataset.diff === d);
+      });
+    }
+
+    function changePlayerRole(idx, newRole) {
+      const other = setup.players.findIndex((pl, i) => i !== idx && pl.role === newRole);
+      if (other !== -1) setup.players[other].role = setup.players[idx].role;
+      setup.players[idx].role = newRole;
+      renderSetupPlayers();
+    }
+
+    function renderSetupPlayers() {
+      const box = document.getElementById('setupPlayersList');
+      box.innerHTML = '';
+      for (let i = 0; i < setup.count; i++) {
+        const p = setup.players[i];
+        const col = COLORS[i];
+        const roleOpts = ROLE_KEYS.map(rk => `<option value="${rk}" ${p.role === rk ? 'selected' : ''}>${ROLES[rk].icon} ${ROLES[rk].name}</option>`).join('');
+        box.innerHTML += `
+          <div style="display:flex;flex-direction:column;gap:6px;padding:9px 11px;border-radius:12px;border:2px solid var(--border);border-left:6px solid ${col.hex};background:var(--bg-sub);">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:24px;height:24px;border-radius:50%;background:${col.hex};color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</span>
+              <input type="text" class="input-box" value="${p.name}" oninput="setup.players[${i}].name=this.value" maxlength="10" style="flex:1;">
+
+            </div>
+            ${setup.useRoles ? `
+              <div style="display:flex;align-items:center;gap:8px;">
+                <select class="input-box" onchange="changePlayerRole(${i}, this.value)" style="flex:0 0 165px;">${roleOpts}</select>
+                <span style="font-size:11px;color:var(--text-sub);font-weight:700;">${ROLES[p.role].desc}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 4. 4ページ図解スライドガイド
+    // =========================================================================
+    let guidePage = 0;
+    const GUIDE_PAGES = [
+      {
+        title: '📖 あそびかた (1/4) 目的と3つのルート',
+        html: `
+          <div style="padding:12px;border-radius:12px;background:var(--bg-sub);border:1.5px solid #10b981;margin-bottom:10px;">
+            <b>🎯 クリア条件：</b>第3ラウンド終了時から、ゲート未開通なら毎ラウンド危険度+1。<br>全員が右端の<b>「🏁高台ひなん所」</b>に到着すればクリア！<br>
+            <b>⚠️ ゲームオーバー：</b>危険度が上限（やさしい11／ふつう9／むずかしい7）に達すると失敗です。
+          </div>
+          <p>スタートから右へ進む<b>一方通行</b>のマップには、3つのルートがあります：</p>
+          <ul style="margin:6px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px;">
+            <li><b>🌊 川沿い特急（4歩→下の橋）：</b>最速＆🩹救急あり（🎒袋なし）。危険3〜かん水、危険5〜下の橋が崩落！危険3以下で最初に下の橋に着くと<b>危険-1＆食料+1</b>！</li>
+            <li><b>🏘️ 住宅通り（6歩→上の橋）：</b>バランス型。途中M3に危険+1マスあり。</li>
+            <li><b>🏪 商店街（8歩→上の橋）：</b>安全＆🎒袋・水・食料が豊富（🩹救急なし）。</li>
+          </ul>
+        `
+      },
+      {
+        title: '📖 あそびかた (2/4) 橋ゲートの開通と高台エリア',
+        html: `
+          <div style="padding:12px;border-radius:12px;background:var(--bg-sub);border:1.5px solid #ef4444;margin-bottom:10px;">
+            <b>🔒 橋ゲートの開通条件：</b><br>
+            チーム全員の手札に<b>4種（💧水・🥫食料・🩹救急セット・🎒持ち出し袋）</b>が一度そろうとゲートが開通します！<br>
+            ※そろう前は橋の先へ進めず、橋で手番を迎えると<b>足止め（危険+1）</b>になります。
+          </div>
+          <div style="padding:12px;border-radius:12px;background:var(--bg-sub);border:1.5px solid #0284c7;">
+            <b>⛰️ 高台エリアの特別ルール（通過マスも全発動！）：</b><br>
+            ゲートから高台へ進むときは、<b>通過したマスと止まったマスの効果が順番にすべて発動</b>します！<br>
+            ・<b>崖の近道（3歩）：</b>A1（🩹救急消費）→ A2（🎒袋所持）→ 🏁ゴール<br>
+            ・<b>ひなん坂（5歩）：</b>B1（水or食1枚）→ B2（好きな用品）→ B3（危険-1）→ B4（全員回復）→ 🏁ゴール
+          </div>
+        `
+      },
+      {
+        title: '📖 あそびかた (3/4) 手番のアクションと食事タイム',
+        html: `
+          <ul style="margin:0 0 10px 18px;padding:0;display:flex;flex-direction:column;gap:7px;">
+            <li><b>🎲 サイコロ（1〜3）：</b>出た目ピッタリ進みます（1歩＝矢印1本）。水か食料を1枚使って<b>⚡全力ダッシュ（+1歩）</b>もOK！</li>
+            <li><b>📦 備える：</b>💧水か🥫食料を1枚もらいます（※🩹救急と🎒袋は盤面で集めよう）。</li>
+            <li><b>🤝 受け渡し：</b>同じマスか隣接する仲間へ手札1枚を渡せます（1手番1回）。</li>
+            <li><b>🏁 ゴール後の切り札（1人1回・どちらか一方）：</b>「📣応援（+1歩 or ふり直し）」か「📦遠隔パス」を1回だけ使えます。</li>
+          </ul>
+          <div style="padding:10px 12px;border-radius:10px;background:var(--bg-sub);border:1.5px solid var(--border);">
+            <b>🍽️ 食事タイム＆災害カード：</b>全員が行動したら、ゴール前の全員が一括で💧水か🥫食料を1枚消費し、最後に災害カードを1枚めくります。
+          </div>
+        `
+      },
+      {
+        title: '📖 あそびかた (4/4) 攻略のコツ＆シナリオ',
+        html: `
+          <ul style="margin:0 0 10px 18px;padding:0;display:flex;flex-direction:column;gap:7px;">
+            <li><b>役割分担がカギ！</b>1人が川沿いで🩹救急と先着ボーナスを狙い、もう1人が商店街で🎒袋を集めるとスムーズにゲートが開きます。</li>
+            <li><b>💧水の持ちすぎに注意：</b>水を3枚以上持つと重くて移動-1歩になります。</li>
+            <li><b>🌀 台風シナリオ：</b>次の災害カードが常に予告されるので、作戦を立てやすくなります。</li>
+            <li><b>🔥 地震・火災シナリオ：</b>裏面マップで火災が発生！同じ・隣接マスから💧水1枚で消火できます。</li>
+          </ul>
+          <button type="button" onclick="closeGuideModal()" class="btn btn-emerald" style="width:100%;padding:12px;">準備OK！ゲーム画面へ</button>
+        `
+      }
+    ];
+
+    function openGuideModal(pIdx = 0) {
+      SFX.click();
+      guidePage = Math.max(0, Math.min(GUIDE_PAGES.length - 1, pIdx));
+      const pg = GUIDE_PAGES[guidePage];
+      document.getElementById('guideTitle').textContent = pg.title;
+      document.getElementById('guideBody').innerHTML = pg.html;
+      document.getElementById('guidePager').textContent = `${guidePage + 1} / ${GUIDE_PAGES.length}`;
+      document.getElementById('guidePrev').disabled = (guidePage === 0);
+      document.getElementById('guideNext').disabled = (guidePage === GUIDE_PAGES.length - 1);
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+    function closeGuideModal() { SFX.click(); document.getElementById('guideModal').classList.add('hidden'); }
+
+    // =========================================================================
+    // 5. 導入エピソード演出
+    // =========================================================================
+    let epLines = [], epIdx = 0, epDoneCb = null;
+
+    function playEpisode(scId, names, onDone) {
+      const p1 = names[0] || 'プレイヤー1';
+      const p2 = names[1] || '仲間たち';
+      const data = {
+        rain: [
+          { icon:'📢', title:'防災無線チャイム', text:`「ピンポンパンポーン…大雨洪水警報が発令されました。川の水位が急上昇しています！」` },
+          { icon:'🌧️', title:'高台への避難開始', text:`${p1}と${p2}は顔を見合わせた。「4種の防災用品をそろえて橋ゲートを開け、全員で高台ひなん所へ行こう！」` }
+        ],
+        typhoon: [
+          { icon:'🌀', title:'大型台風が接近！', text:`「まもなく暴風域に入ります！次の災害予報を確認しながら、計画的に避難してください！」` },
+          { icon:'📡', title:'予報を活かした作戦', text:`${p1}がスマホを掲げた。「次の災害がわかっている今がチャンス。${p2}、手分けして物資を集めよう！」` }
+        ],
+        quake: [
+          { icon:'📳', title:'激しい揺れが発生！', text:`ゴゴゴ…！強い地震がまちを襲い、せまい路地から火の手が上がった！` },
+          { icon:'🔥', title:'消火と避難の同時作戦', text:`${p1}が叫んだ。「${p2}、水で火を消しながら北の門・南の門を目指そう！絶対に全員で助かるぞ！」` }
+        ]
+      };
+      epLines = data[scId] || data.rain;
+      epIdx = 0;
+      epDoneCb = onDone;
+      SFX.chime();
+      if (scId === 'quake') triggerShake();
+      document.getElementById('epBadge').textContent = `${SCENARIOS[scId].icon} ${SCENARIOS[scId].name} — 導入エピソード`;
+      document.getElementById('episodeOverlay').classList.remove('hidden');
+      renderEpisodeLine();
+    }
+
+    function renderEpisodeLine() {
+      const l = epLines[epIdx];
+      document.getElementById('epIcon').textContent = l.icon;
+      document.getElementById('epTitle').textContent = l.title;
+      document.getElementById('epText').textContent = l.text;
+      document.getElementById('epStep').textContent = `${epIdx + 1} / ${epLines.length}`;
+    }
+
+    function advanceEpisode() {
+      SFX.click();
+      epIdx++;
+      if (epIdx >= epLines.length) skipEpisode();
+      else renderEpisodeLine();
+    }
+
+    function skipEpisode() {
+      document.getElementById('episodeOverlay').classList.add('hidden');
+      if (epDoneCb) { const cb = epDoneCb; epDoneCb = null; cb(); }
+    }
+
+    // =========================================================================
+    // 6. ゲーム状態＆初期化
+    // =========================================================================
+    let G = null;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function freshMod() { return { plus1:0, minus1:0, noFirstAid:false, noBagMinus1:false }; }
+
+    function startGame(skipEp = false) {
+      SFX.init();
+      const sc = setup.scenario;
+      const diff = setup.diff;
+      const count = setup.count;
+
+      let maxDanger = 9, initDanger = 0;
+      if (diff === 'easy') { maxDanger = setup.useRoles ? 9 : 11; initDanger = 0; }
+      else if (diff === 'normal') { maxDanger = setup.useRoles ? 7 : 9; initDanger = (count === 2 ? 1 : 0); }
+      else { maxDanger = setup.useRoles ? 6 : 7; initDanger = (count === 2 ? 1 : 0); }
+      if (sc === 'quake') initDanger = Math.max(initDanger, 1);
+
+      const pool = sc === 'typhoon' ? DECK_TYPHOON : (sc === 'quake' ? DECK_QUAKE : DECK_RAIN);
+      const w1 = shuffle(pool.filter(c => c.wave === 1).map(c => ({...c}))).slice(0, 2);
+      const w2 = shuffle(pool.filter(c => c.wave === 2).map(c => ({...c}))).slice(0, 3);
+      const w3 = shuffle(pool.filter(c => c.wave === 3).map(c => ({...c})));
+      const deck = [...w1, ...w2, ...w3];
+
+      // Player-count and scenario balancing, applied before starting the game.
+      if (count === 4) maxDanger += 1;
+      if (sc === 'quake') maxDanger += 1;
+      const supply = { water:12, food:12, firstaid:8, bag:8 };
+      const stock = {};
+      NODE_DEFS.forEach(n => {
+        if (n.hasStock) stock[n.id] = (count === 2 || n.alwaysOne) ? 1 : 2;
+      });
+
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        supply.water--; supply.food--;
+        players.push({
+          id: i,
+          name: (setup.players[i].name || `プレイヤー${i+1}`).trim(),
+          ai: false,
+          riskySearchUsed: false,
+          nurseRecoveryUsed: false,
+          cookBonusUsed: false,
+          scoutBonusUsed: false,
+          engineerFreeUsed: false,
+          role: setup.useRoles ? setup.players[i].role : null,
+          color: COLORS[i],
+          pos: 'S',
+          hand: ['water', 'food'],
+          exhausted: false,
+          cheerBoost: 0,
+          rerollToken: false,
+          passedThisTurn: 0,
+          goalSkillUsed: false,
+          ultUsed: false,
+          sprintActive: false,
+          sprintVal: 1
+        });
+      }
+
+      const fires = new Set();
+      if (sc === 'quake') { fires.add('R2'); fires.add('M3'); }
+
+      G = {
+        phase: 'TURN',
+        scenario: sc,
+        diff, count,
+        useRoles: setup.useRoles,
+        round: 1,
+        turnIdx: 0,
+        actedIds: new Set(),
+        danger: initDanger,
+        maxDanger,
+        supply, stock, players, deck, discard: [],
+        fires,
+        gateOpened: false,
+        g2BonusUsed: false,
+        g2Collapsed: false,
+        g2TempRepaired: false,
+        b3Used: false,
+        roundMod: freshMod(),
+        nextMod: freshMod(),
+        moveCtx: null,
+        hoverDest: null,
+        stats: { stallCount:0, routeA:0, routeB:0, dashes:0, passes:0, extinguished:0 },
+        logs: []
+      };
+
+      document.body.dataset.scenario = sc;
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+
+      applyMood(G.danger, false);
+      addLog(`ソナエダッシュDX 開始！（${SCENARIOS[sc].name}・${count}人・上限${maxDanger}）`, 'info');
+      renderAll();
+      initParticles();
+
+      if (skipEp) {
+        beginPlayerTurn();
+      } else {
+        playEpisode(sc, players.map(p => p.name), () => beginPlayerTurn());
+      }
+    }
+
+    // =========================================================================
+    // 7. 視覚エフェクト・パーティクル
+    // =========================================================================
+    function getMood(d) {
+      if (d <= 2) return 0;
+      if (d <= 4) return 1;
+      if (d <= 6) return 2;
+      return 3;
+    }
+
+    function applyMood(d, announce = false) {
+      const prev = Number(document.body.dataset.mood || 0);
+      const next = getMood(d);
+      document.body.dataset.mood = String(next);
+      if (announce && next > prev) {
+        if (next === 1) showCutin(G.scenario === 'quake' ? '🔥 煙と余震が強まってきた！' : '🌧️ 雨脚が強まってきた！（川沿いかん水注意）', '#0369a1');
+        if (next === 2) { triggerLightning(); showCutin(G.scenario === 'quake' ? '🔥 火災が拡大！視界が暗くなる！' : '⛈️ 暴風雨に突入！視界が暗くなる！', '#1e3a8a'); }
+        if (next === 3) { triggerRedFlash(); showCutin('🚨 緊急事態！危険度マックス目前！', '#b91c1c'); }
+      }
+    }
+
+    let _cutinTimer = null;
+    function showCutin(text, bg = '#0f172a') {
+      const el = document.getElementById('cutinBanner');
+      if (!el) return;
+      clearTimeout(_cutinTimer);
+      el.textContent = text;
+      el.style.background = bg;
+      el.style.color = '#fff';
+      el.classList.remove('hidden');
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+      _cutinTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function triggerLightning() {
+      const el = document.getElementById('lightningOverlay');
+      if (!el) return;
+      el.classList.remove('flash-now'); void el.offsetWidth; el.classList.add('flash-now');
+    }
+
+    function triggerRedFlash() {
+      const el = document.getElementById('redFlashOverlay');
+      if (!el) return;
+      el.classList.remove('red-flash-now'); void el.offsetWidth; el.classList.add('red-flash-now');
+    }
+
+    function triggerShake() {
+      const target = document.querySelector('.board-stage') || document.body;
+      target.classList.remove('shake-now'); void target.offsetWidth; target.classList.add('shake-now');
+    }
+
+    function spawnFloat(nodeId, text, color = '#fff') {
+      const layer = document.getElementById('floatLayer');
+      const svg = document.getElementById('boardSvg');
+      const n = NODES[nodeId];
+      if (!layer || !svg || !n) return;
+      const svgRect = svg.getBoundingClientRect();
+      const layerRect = layer.getBoundingClientRect();
+      const scale = Math.min(svgRect.width / 1140, svgRect.height / 560);
+      const offsetX = (svgRect.width - 1140 * scale) / 2;
+      const offsetY = (svgRect.height - 560 * scale) / 2;
+      const px = (svgRect.left - layerRect.left) + offsetX + n.x * scale;
+      const py = (svgRect.top - layerRect.top) + offsetY + n.y * scale;
+      const el = document.createElement('div');
+      el.className = 'float-text';
+      el.textContent = text;
+      el.style.color = color;
+      el.style.left = `${px}px`;
+      el.style.top = `${py}px`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
+    function pulseNode(nodeId, strokeColor = '#38bdf8') {
+      const layer = document.getElementById('svgFxLayer');
+      const n = NODES[nodeId];
+      if (!layer || !n) return;
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', n.x); c.setAttribute('cy', n.y); c.setAttribute('r', 30);
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', strokeColor);
+      c.setAttribute('class', 'step-glow');
+      layer.appendChild(c);
+      setTimeout(() => c.remove(), 600);
+    }
+
+    const FX = { raf: null, drops: [], bursts: [], bound: false };
+    function resizeCanvas() {
+      const c = document.getElementById('fxCanvas');
+      if (!c) return;
+      if (c.clientWidth > 0 && (c.width !== c.clientWidth || c.height !== c.clientHeight)) {
+        c.width = c.clientWidth; c.height = c.clientHeight;
+      }
+    }
+    function spawnGateBurst() {
+      const c = document.getElementById('fxCanvas');
+      if (!c) return;
+      const gx = (825 / 1140) * c.width, gy = (310 / 560) * c.height;
+      for (let i = 0; i < 42; i++) {
+        const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 6;
+        FX.bursts.push({ x: gx, y: gy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, col: i%2===0 ? '#34d399' : '#fde047' });
+      }
+    }
+    function initParticles() {
+      const canvas = document.getElementById('fxCanvas');
+      if (!canvas) return;
+      if (FX.raf) { cancelAnimationFrame(FX.raf); FX.raf = null; }
+      if (!FX.bound) { window.addEventListener('resize', resizeCanvas); FX.bound = true; }
+      resizeCanvas();
+      FX.drops = Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random(), spd: 0.5 + Math.random() }));
+      const ctx = canvas.getContext('2d');
+      const loop = () => {
+        if (!G) { if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); FX.raf = null; return; }
+        resizeCanvas();
+        const w = canvas.width, h = canvas.height;
+        if (ctx && w > 0 && h > 0) {
+          ctx.clearRect(0, 0, w, h);
+          const d = G.danger;
+          if (G.scenario === 'quake') {
+            const cnt = Math.min(FX.drops.length, 18 + d * 7);
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.72)';
+            for (let i = 0; i < cnt; i++) {
+              const dr = FX.drops[i];
+              dr.y -= (0.004 + dr.spd * 0.004);
+              dr.x += Math.sin(dr.y * 12) * 0.0015;
+              if (dr.y < -0.05) { dr.y = 1.05; dr.x = Math.random(); }
+              ctx.beginPath(); ctx.arc(dr.x * w, dr.y * h, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (d >= 3) {
+            const cnt = Math.min(FX.drops.length, 24 + d * 8);
+            const wind = d >= 5 ? -0.01 : -0.003;
+            const len = 12 + d * 2;
+            ctx.strokeStyle = d >= 5 ? 'rgba(186, 230, 253, 0.55)' : 'rgba(56, 189, 248, 0.42)';
+            ctx.lineWidth = d >= 5 ? 1.7 : 1.2;
+            ctx.beginPath();
+            for (let i = 0; i < cnt; i++) {
+              const dr = FX.drops[i];
+              dr.y += (0.01 + dr.spd * 0.012) * (1 + d * 0.1);
+              dr.x += wind;
+              if (dr.y > 1.05) { dr.y = -0.05; dr.x = Math.random(); }
+              if (dr.x < -0.05) dr.x = 1.05;
+              const px = dr.x * w, py = dr.y * h;
+              ctx.moveTo(px, py); ctx.lineTo(px + wind * w * 1.5, py + len);
+            }
+            ctx.stroke();
+          }
+          for (let i = FX.bursts.length - 1; i >= 0; i--) {
+            const b = FX.bursts[i];
+            b.x += b.vx; b.y += b.vy; b.life -= 0.025;
+            if (b.life <= 0) { FX.bursts.splice(i, 1); continue; }
+            ctx.globalAlpha = b.life;
+            ctx.fillStyle = b.col;
+            ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        FX.raf = requestAnimationFrame(loop);
+      };
+      FX.raf = requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // 8. ルール判定・経路探索
+    // =========================================================================
+    function hasBag(p) { return p.hand.includes('bag'); }
+    function handLimit(p) { return (hasBag(p) ? 8 : 5) + (p.role === 'engineer' ? 2 : 0); }
+    function maxPasses(p) { return p.role === 'engineer' ? 2 : 1; }
+    function nodeName(id) { return G && G.scenario === 'quake' ? (NODES[id].qName || NODES[id].name) : NODES[id].name; }
+    function isFlooded(id) { return G && G.scenario !== 'quake' && G.danger >= 3 && NODES[id].zone === 'low'; }
+    function isOnFire(id) { return G && G.scenario === 'quake' && G.fires.has(id); }
+
+    function getOutNeighbors(id) {
+      return DIRECTED_EDGES
+        .filter(([a, b]) => a === id && !((G.g2Collapsed && !G.g2TempRepaired) && b === 'G2'))
+        .map(([, b]) => b);
+    }
+    function getAdjacent(id) {
+      const res = [];
+      DIRECTED_EDGES.forEach(([a, b]) => {
+        if ((G.g2Collapsed && !G.g2TempRepaired) && (a === 'G2' || b === 'G2')) return;
+        if (a === id) res.push(b);
+        else if (b === id) res.push(a);
+      });
+      return res;
+    }
+    function canPass(pA, pB) {
+      if (pA.id === pB.id || pA.pos === 'GOAL' || pB.pos === 'GOAL') return false;
+      return pA.pos === pB.pos || getAdjacent(pA.pos).includes(pB.pos);
+    }
+    function getExtinguishableFires(p) {
+      if (!G || G.scenario !== 'quake') return [];
+      if (p.role !== 'engineer' && !p.hand.includes('water')) return [];
+      const cand = [p.pos, ...getAdjacent(p.pos)];
+      return cand.filter(id => G.fires.has(id));
+    }
+
+    function computeReachablePaths(p, exactSteps) {
+      const start = p.pos;
+      const startIsPre = PRE_GATE_IDS.has(start);
+      const result = new Map();
+
+      function pathRisk(path) {
+        let risk = 0;
+        for (let i = 1; i < path.length; i++) {
+          const id = path[i];
+          if (NODES[id].dangerPlus) risk += 10;
+          if (isOnFire(id)) risk += 8;
+          if (isFlooded(id)) risk += 5;
+        }
+        return risk;
+      }
+
+      function record(dest, path) {
+        if (dest === start) return;
+        const prev = result.get(dest);
+        if (!prev || pathRisk(path) < pathRisk(prev)) {
+          result.set(dest, [...path]);
+        }
+      }
+
+      function dfs(curr, rem, path) {
+        if (rem === 0) {
+          record(curr, path);
+          return;
+        }
+        if (curr === 'GOAL') {
+          record('GOAL', path);
+          return;
+        }
+        if (startIsPre && NODES[curr].isGate) {
+          record(curr, path);
+          return;
+        }
+        // Before the gate, players may deliberately stop at a stocked supply node.
+        if (startIsPre && PRE_GATE_IDS.has(curr) && NODES[curr].hasStock && G.stock[curr] > 0) {
+          record(curr, path);
+        }
+        for (const nb of getOutNeighbors(curr)) {
+          if (POST_GATE_IDS.has(nb) && !G.gateOpened) continue;
+          dfs(nb, rem - 1, [...path, nb]);
+        }
+      }
+      dfs(start, exactSteps, [start]);
+      return result;
+    }
+
+    function getMissingGateItems() {
+      const have = new Set();
+      G.players.forEach(p => p.hand.forEach(it => have.add(it)));
+      return ITEM_KEYS.filter(k => !have.has(k));
+    }
+
+    function showUnlockScene() {
+      const scene=document.getElementById('unlockScene');
+      if (!scene) return;
+      scene.classList.remove('hidden');
+      const button=document.getElementById('unlockContinue');
+      if(button) button.focus();
+    }
+    function closeUnlockScene() {
+      const scene=document.getElementById('unlockScene');
+      if(scene) scene.classList.add('hidden');
+      renderAll();
+    }
+    function checkGateOpen() {
+      if (G.gateOpened) return true;
+      if (getMissingGateItems().length === 0) {
+        G.gateOpened = true;
+        SFX.gateOpen();
+        spawnGateBurst();
+        showUnlockScene();
+        addLog('🔓 4種類を確認！ゲートのロックが解除された！', 'good');
+        return true;
+      }
+      return false;
+    }
+
+    function addLog(msg, type = 'normal') {
+      G.logs.unshift({ r: G.round, msg, type });
+      if (G.logs.length > 50) G.logs.pop();
+      renderLogs();
+    }
+
+    // =========================================================================
+    // 9. コア操作（入手・消費・危険度・手札上限）
+    // =========================================================================
+    async function gainItem(p, item, silent = false) {
+      if (G.supply[item] <= 0) return false;
+      G.supply[item]--;
+      p.hand.push(item);
+      if (!silent) { SFX.gain(); spawnFloat(p.pos, `+${ITEMS[item].icon}${ITEMS[item].name}`, '#a7f3d0'); }
+      checkGateOpen();
+      renderAll();
+      await enforceHandLimit(p);
+      return true;
+    }
+
+    function consumeItem(p, item) {
+      const idx = p.hand.indexOf(item);
+      if (idx === -1) return false;
+      p.hand.splice(idx, 1);
+      G.supply[item]++;
+      return true;
+    }
+
+    async function enforceHandLimit(p) {
+      while (p.hand.length > handLimit(p)) {
+        let dropIdx = 0;
+        if (p.ai) {
+          const wIdx = p.hand.indexOf('water');
+          const fIdx = p.hand.indexOf('food');
+          dropIdx = p.hand.filter(x => x === 'water').length >= 3 ? wIdx : (fIdx >= 0 ? fIdx : 0);
+        } else {
+          const teamCounts = { water:0, food:0, firstaid:0, bag:0 };
+          G.players.forEach(pl => pl.hand.forEach(it => teamCounts[it]++));
+          dropIdx = await showModal(() => `
+            <h3 style="margin:0 0 6px;font-size:16px;font-weight:900;color:#e11d48;">🎒 ${p.name}の手札上限オーバー（${p.hand.length}/${handLimit(p)}枚）</h3>
+            <p style="margin:0 0 12px;font-size:12px;color:var(--text-sub);">すてる物資を1枚えらんでください。</p>
+            <div class="grid-2">
+              ${p.hand.map((it, i) => {
+                const isLast = !G.gateOpened && teamCounts[it] <= 1;
+                return `<button type="button" onclick="window._res(${i})" class="btn item-chip item-choice ${ITEMS[it].cls}">
+                  <span>${ITEMS[it].icon} ${ITEMS[it].name}</span>
+                  ${isLast ? `<span style="font-size:10px;color:#dc2626;">⚠️チーム最後の1枚</span>` : ''}
+                </button>`;
+              }).join('')}
+            </div>
+          `);
+        }
+        const [rem] = p.hand.splice(dropIdx, 1);
+        G.supply[rem]++;
+        renderAll();
+      }
+    }
+
+    async function changeDanger(delta, reason = '') {
+      if (delta === 0) return false;
+      const prev = G.danger;
+      G.danger = Math.max(0, Math.min(G.maxDanger, G.danger + delta));
+      if (delta > 0) {
+        addLog(`⚠️ 危険度 +${delta}${reason ? `（${reason}）` : ''} → ${G.danger}/${G.maxDanger}`, 'danger');
+        SFX.warn();
+        triggerShake();
+      } else {
+        addLog(`🌤️ 危険度 ${delta}${reason ? `（${reason}）` : ''} → ${G.danger}/${G.maxDanger}`, 'good');
+      }
+      applyMood(G.danger, true);
+
+      if (G.scenario !== 'quake' && prev < 3 && G.danger >= 3) {
+        showCutin('🌊 危険度3到達：川沿い(R1〜R3)がかん水！', '#0284c7');
+        addLog('🌊 川沿い(R1〜R3)がかん水！袋なし停車で危険+1＆ヘトヘト！', 'danger');
+      }
+
+      if (!G.g2Collapsed && G.danger >= 5) {
+        G.g2Collapsed = true;
+        SFX.collapse();
+        triggerRedFlash();
+        showCutin(`💥 危険度5到達：${nodeName('G2')}が崩落！通行不可！`, '#b91c1c');
+        addLog(`💥 ${nodeName('G2')}が崩落！通行不可になった！`, 'danger');
+        G.players.forEach(pl => {
+          if (pl.pos === 'G2') {
+            pl.pos = 'R3';
+            pl.exhausted = true;
+            spawnFloat('R3', '💥崩落・押し戻し！', '#fca5a5');
+            addLog(`💫 ${pl.name}は崩落で「${nodeName('R3')}」へ強制押し戻し＋ヘトヘト！`, 'danger');
+          }
+        });
+      }
+
+      renderAll();
+      if (G.danger >= G.maxDanger) {
+        G.phase = 'GAME_OVER';
+        await delay(500);
+        finishGame(false, reason || '危険度が上限に達しました');
+        return true;
+      }
+      return false;
+    }
+
+    function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    // =========================================================================
+    // 10. 手番フロー・アクション・移動・高台通過ポップアップ
+    // =========================================================================
+    async function beginPlayerTurn() {
+      if (!G || G.phase === 'GAME_OVER') return;
+      if (G.players.every(p => p.pos === 'GOAL')) {
+        G.phase = 'GAME_OVER';
+        finishGame(true);
+        return;
+      }
+      if (G.actedIds.size >= G.players.length) {
+        G.phase = 'BUSY';
+        renderAll();
+        await runMealAndDisaster();
+        return;
+      }
+      if (G.actedIds.has(G.turnIdx)) {
+        const nextP = G.players.find(pl => !G.actedIds.has(pl.id));
+        if (!nextP) {
+          G.phase = 'BUSY';
+          renderAll();
+          await runMealAndDisaster();
+          return;
+        }
+        G.turnIdx = nextP.id;
+      }
+
+      const p = G.players[G.turnIdx];
+      p.passedThisTurn = 0;
+      p.sprintActive = false;
+      p.sprintVal = 1;
+      G.phase = 'TURN';
+      G.moveCtx = null;
+      G.hoverDest = null;
+
+      // 救命ナースのパッシブ：ターン開始時にコスト0で自動回復
+      if (false && p.role === 'nurse' && p.exhausted && !p.nurseRecoveryUsed && p.hand.includes('firstaid')) {
+        p.nurseRecoveryUsed = true;
+        p.exhausted = false;
+        SFX.gain();
+        spawnFloat(p.pos, '🩺 ナース特技回復！', '#86efac');
+        addLog(`🩺 ${p.name}は救命ナースの特技でヘトヘト回復！`, 'good');
+      }
+
+      if (p.pos === 'GOAL' && p.goalSkillUsed) {
+        G.actedIds.add(p.id);
+        beginPlayerTurn();
+        return;
+      }
+
+      // 封鎖中ゲートで手番を迎えた場合の足止め判定
+      if (!G.gateOpened && NODES[p.pos].isGate) {
+        G.stats.stallCount++;
+        SFX.warn();
+        spawnFloat(p.pos, '⛔ 足止め！危険+1', '#fca5a5');
+        showCutin('⛔ ゲート封鎖で足止め！', '#991b1b');
+        addLog(`⛔ ${p.name}は封鎖中の「${nodeName(p.pos)}」で足止め（危険+1）`, 'danger');
+        if (await changeDanger(1, 'ゲート封鎖足止め')) return;
+      }
+
+      renderAll();
+
+    }
+
+    // Reconstructed game controller. Original source ended mid-function.
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let modalResolve = null;
+    function showModal(content) {
+      $('modalBox').innerHTML = typeof content === 'function' ? content() : content;
+      $('modalBackdrop').classList.remove('hidden');
+      return new Promise(resolve => { modalResolve = resolve; window._res = value => {
+        $('modalBackdrop').classList.add('hidden'); modalResolve = null; window._res = null; resolve(value);
+      }; });
+    }
+    function switchTurnTo(pid) {
+      if (!G || G.phase !== 'TURN' || G.actedIds.has(pid) || !G.players[pid]) return;
+      G.turnIdx = pid;
+      beginPlayerTurn();
+    }
+    function endPlayerTurn() {
+      if (!G || G.phase === 'GAME_OVER') return;
+      G.actedIds.add(G.turnIdx);
+      G.turnIdx = (G.turnIdx + 1) % G.count;
+      G.phase = 'BUSY';
+      renderAll();
+      setTimeout(() => { if (G && G.phase !== 'GAME_OVER') beginPlayerTurn(); }, 160);
+    }
+    async function modalPrepareOnly(p, title, allowRisk = false) {
+      const avail = ['water','food'].filter(k=>G.supply[k]>0);
+      if (!avail.length) return null;
+
+      return showModal(`<h3>${title}</h3><div class="grid-2">${avail.map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${k}')">${ITEMS[k].icon} ${ITEMS[k].name}</button>`).join('')}</div>${allowRisk && !p.riskySearchUsed && G.danger < G.maxDanger-1 ? '<p><button class="btn btn-amber" onclick="window._res(\'double\')">⚡ 欲張り探索：2枚入手・危険度+1（各自1回）</button></p>' : ''}<p><button class="btn btn-ghost" onclick="window._res(null)">キャンセル</button></p>`);
+    }
+    async function actPrepare() {
+      if (!G || G.phase !== 'TURN') return;
+      const p=G.players[G.turnIdx];
+      const pick=await modalPrepareOnly(p,'📦 備える：水または食料を入手',true);
+      if (pick && pick !== 'double') { await gainItem(p,pick); if (p.role==='cook' && pick==='food' && !p.cookBonusUsed) { p.cookBonusUsed=true; await gainItem(p,'food'); } }
+      if (pick === 'double') {
+        p.riskySearchUsed = true;
+        const first = await modalPrepareOnly(p,'⚡ 欲張り探索：1つ目の物資');
+        if (first) await gainItem(p,first);
+        if (G.phase==='GAME_OVER') return;
+        const second = await modalPrepareOnly(p,'⚡ 欲張り探索：2つ目の物資');
+        if (second) await gainItem(p,second);
+        if (await changeDanger(1,'欲張り探索')) return;
+      }
+      if (G && G.phase!=='GAME_OVER') endPlayerTurn();
+    }
+    function hasSameNodeAlly(p) { return G.players.some(q=>q.id!==p.id && q.pos===p.pos && q.pos!=='GOAL'); }
+    async function actPass() {
+      if (!G || G.phase!=='TURN') return;
+      const p=G.players[G.turnIdx];
+      if (p.passedThisTurn>=maxPasses(p)) return;
+      const targets=G.players.filter(q=>canPass(p,q));
+      if (!targets.length || !p.hand.length) return;
+      const choice=await showModal(`<h3>🤝 物資を渡す</h3>${targets.map(q=>`<h4>${esc(q.name)}</h4>${[...new Set(p.hand)].map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${q.id}:${k}')">${ITEMS[k].icon}${ITEMS[k].name}</button>`).join('')}`).join('')}<p><button class="btn btn-ghost" onclick="window._res(null)">やめる</button></p>`);
+      if (!choice || !G || G.phase!=='TURN') return;
+      const [id,k]=choice.split(':'); const q=G.players[Number(id)];
+      if (!q || !canPass(p,q) || !p.hand.includes(k)) return;
+      p.hand.splice(p.hand.indexOf(k),1); q.hand.push(k); p.passedThisTurn++; G.stats.passes++;
+      checkGateOpen(); addLog(`🤝 ${p.name} → ${q.name}：${ITEMS[k].name}`,'good');
+      await enforceHandLimit(q); renderAll();
+    }
+    async function actRecover(item) {
+      if (!G || G.phase!=='TURN') return;
+      const p=G.players[G.turnIdx]; if (!p.exhausted) return;
+      if (item==='danger') { p.exhausted=false; if (await changeDanger(1,'SOS回復')) return; endPlayerTurn(); return; }
+      if (item!=='free' && (item==='firstaid' && G.roundMod.noFirstAid || !consumeItem(p,item))) return;
+      if (item==='free' && (p.role!=='nurse' || p.nurseRecoveryUsed || !p.hand.includes('firstaid'))) return;
+      if (item==='free') p.nurseRecoveryUsed=true;
+      p.exhausted=false; addLog(`💖 ${p.name}が回復`,'good'); renderAll();
+    }
+    async function actExtinguish() {
+      if (!G || G.phase!=='TURN') return;
+      const p=G.players[G.turnIdx], fires=getExtinguishableFires(p);
+      if (!fires.length) return;
+      const id=await showModal(`<h3>🔥 消火する場所</h3>${fires.map(id=>`<button class="btn btn-amber" onclick="window._res('${id}')">${esc(nodeName(id))}</button>`).join('')}<p><button class="btn btn-ghost" onclick="window._res(null)">やめる</button></p>`);
+      if (!id) return;
+      if (p.role==='engineer' && !p.engineerFreeUsed) p.engineerFreeUsed=true; else if (!consumeItem(p,'water')) return;
+      G.fires.delete(id); G.stats.extinguished++; addLog(`🚒 ${p.name}が${nodeName(id)}を消火`,'good');
+      await changeDanger(-1,'消火'); if (G.phase!=='GAME_OVER') endPlayerTurn();
+    }
+    async function actUltimate() {
+      if (!G || G.phase!=='TURN') return;
+      const p=G.players[G.turnIdx]; if (!p.role || p.ultUsed) return;
+      p.ultUsed=true;
+      if (p.role==='nurse') { G.players.filter(q=>q.pos===p.pos).forEach(q=>q.exhausted=false); }
+      else if (p.role==='cook') { for(const q of G.players.filter(q=>q.pos===p.pos && q.pos!=='GOAL')) await gainItem(q,'food'); }
+      else if (p.role==='weather') { if (G.deck.length>1) { const a=G.deck[0],b=G.deck[1]; const risk=c=>c.type==='decision'?Math.max(c.A.danger,c.B.danger):c.danger; const idx=risk(a)>=risk(b)?0:1; G.deck.push(G.deck.splice(idx,1)[0]); } }
+      else if (p.role==='engineer') { if(G.g2Collapsed) G.g2TempRepaired=true; else if(G.fires.size) { G.fires.delete([...G.fires][0]); G.stats.extinguished++; } }
+      else if (p.role==='rescue') { const q=G.players.find(q=>q.id!==p.id && q.pos===p.pos && q.exhausted); if(q) q.exhausted=false; }
+      else if (p.role==='scout') { p.sprintActive=true; p.sprintVal=1; }
+      addLog(`✨ ${p.name}の切り札：${ROLES[p.role].name}`,'good'); renderAll();
+    }
+    function moveSteps(p,base,dash=0) {
+      const heavy=p.hand.filter(k=>k==='water').length>=3 && p.role!=='rescue'?1:0;
+      const bagPenalty=G.roundMod.noBagMinus1 && !hasBag(p)?1:0;
+      return Math.max(1,base+dash+G.roundMod.plus1-G.roundMod.minus1-heavy-bagPenalty+p.cheerBoost);
+    }
+    function rollDice() {
+      if (!G || G.phase!=='TURN') return;
+      const p=G.players[G.turnIdx]; if(p.exhausted || p.pos==='GOAL') return;
+      const roll=1+Math.floor(Math.random()*3); SFX.dice();
+      G.moveCtx={roll,dashItem:null,sprintVal:1,paths:new Map()}; G.phase='CHOOSE_MOVE';
+      refreshMoveCtx();
+    }
+    function refreshMoveCtx() {
+      if (!G || G.phase!=='CHOOSE_MOVE' || !G.moveCtx) return;
+      const p=G.players[G.turnIdx],m=G.moveCtx;
+      const bonus=m.dashItem?(p.role==='scout' && !p.scoutBonusUsed?2:1):0;
+      m.steps=moveSteps(p,m.roll,bonus+(p.sprintActive?p.sprintVal:0));
+      m.paths=computeReachablePaths(p,m.steps);
+      renderAll();
+    }
+    function setDashItem(k) {
+      if (!G || G.phase!=='CHOOSE_MOVE') return;
+      const p=G.players[G.turnIdx];
+      if (k && (!['water','food'].includes(k) || !p.hand.includes(k))) return;
+      G.moveCtx.dashItem=k; refreshMoveCtx();
+    }
+    function setScoutSprint(val) { if (!G || G.phase!=='CHOOSE_MOVE') return; G.moveCtx.sprintVal=val===2?2:1; refreshMoveCtx(); }
+    async function executeMove(destId) {
+      if (!G || G.phase!=='CHOOSE_MOVE' || !G.moveCtx) return;
+      const p=G.players[G.turnIdx],m=G.moveCtx,path=m.paths.get(destId);
+      if (!path) return;
+      G.phase='BUSY';
+      if(m.dashItem) { consumeItem(p,m.dashItem); if(p.role==='scout') p.scoutBonusUsed=true; G.stats.dashes++; SFX.dash(); }
+      p.cheerBoost=0; p.sprintActive=false;
+      const preGateMove = PRE_GATE_IDS.has(path[0]);
+      for(const id of path.slice(1)) {
+        if (G.phase==='GAME_OVER') return;
+        p.pos=id; SFX.step(); pulseNode(id); renderAll();
+        // Before the gate, passing through a square does not trigger its effect.
+        if (preGateMove && id !== destId) { await delay(90); continue; }
+        if (id==='GOAL') { addLog(`🏁 ${p.name}が避難所に到着！`,'good'); break; }
+        if (isOnFire(id)) { p.exhausted=true; if(await changeDanger(1,'火災マス')) return; }
+        if (isFlooded(id) && !hasBag(p)) { p.exhausted=true; if(await changeDanger(1,'浸水')) return; }
+        const n=NODES[id];
+        if(n.dangerPlus && await changeDanger(n.dangerPlus,nodeName(id))) return;
+        if(n.isGate && id==='G2' && !G.g2BonusUsed && G.danger<=3) { G.g2BonusUsed=true; await changeDanger(-1,'下の橋先着'); await gainItem(p,'food'); }
+        if(n.highland==='A1') { if(!consumeItem(p,'firstaid') && await changeDanger(1,'崖くずれ')) return; }
+        if(n.highland==='A2' && !hasBag(p) && await changeDanger(1,'暗い坂')) return;
+        if(n.highland==='B1' && !consumeItem(p,'water') && !consumeItem(p,'food') && await changeDanger(1,'急な坂')) return;
+        if(n.highland==='B3' && !G.b3Used) { G.b3Used=true; await changeDanger(-1,'見晴らし台'); }
+        if(n.highland==='B4') G.players.forEach(q=>q.exhausted=false);
+        if(n.hasStock && G.stock[id]>0) {
+          const options=n.gains||ITEM_KEYS;
+          const avail=[...new Set(options)].filter(k=>G.supply[k]>0);
+          if(avail.length) {
+            const pick=await showModal(`<h3>${esc(nodeName(id))}：物資を入手</h3>${avail.map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${k}')">${ITEMS[k].icon}${ITEMS[k].name}</button>`).join('')}<p><button class="btn btn-ghost" onclick="window._res(null)">受け取らない</button></p>`);
+            if(pick) { G.stock[id]--; await gainItem(p,pick); }
+          }
+        }
+        await delay(90);
+      }
+      if(G.phase!=='GAME_OVER') { addLog(`🎲 ${p.name}：${m.roll} → ${nodeName(p.pos)}`); G.moveCtx=null; endPlayerTurn(); }
+    }
+    async function runMealAndDisaster() {
+      if(!G || G.phase==='GAME_OVER') return;
+      addLog('🍽️ 食事タイム');
+      for(const p of G.players.filter(p=>p.pos!=='GOAL')) {
+        if(!consumeItem(p,'food') && !consumeItem(p,'water')) { p.exhausted=true; addLog(`💫 ${p.name}：食料・水不足`,'danger'); }
+      }
+      renderAll(); await delay(250);
+      if(!G.deck.length) { G.deck=shuffle(G.discard); G.discard=[]; }
+      const card=G.deck.shift();
+      if(card) {
+        let eff=card;
+        if(card.type==='decision') {
+          const choice=await showModal(`<h3>${card.icon} ${esc(card.title)}</h3><p>${esc(card.text)}</p><div style="display:grid;gap:10px"><button class="btn btn-sky" onclick="window._res('A')">${esc(card.A.label)}<br>${esc(card.A.desc)}</button><button class="btn btn-amber" onclick="window._res('B')">${esc(card.B.label)}<br>${esc(card.B.desc)}</button></div>`);
+          eff=card[choice==='B'?'B':'A'];
+        } else {
+          await showModal(`<h3>${card.icon} ${esc(card.title)}</h3><p>${esc(card.text)}</p><button class="btn btn-primary" onclick="window._res(true)">確認</button>`);
+        }
+        G.discard.push(card); addLog(`${card.icon} ${card.title}`);
+        if(eff.danger && await changeDanger(eff.danger,card.title)) return;
+        if(G.phase==='GAME_OVER') return;
+        await applyDisasterEffect(eff.eff);
+      }
+      if(G.phase==='GAME_OVER') return;
+      // The clock advances even when disaster cards do not increase danger.
+      if (!G.gateOpened && G.round >= 3) {
+        addLog(`⏳ 探索期限！ゲート未開通のため危険度+1`, 'danger');
+        showCutin('⏳ 探索期限！危険度+1', '#b45309');
+        if (await changeDanger(1, '探索期限')) return;
+      }
+      G.round++; G.actedIds.clear(); G.roundMod=G.nextMod; G.nextMod=freshMod(); G.g2TempRepaired=false;
+      G.turnIdx=0; G.phase='BUSY'; renderAll(); await delay(200); beginPlayerTurn();
+    }
+    async function applyDisasterEffect(eff) {
+      if(!eff) return;
+      const active=G.players.filter(p=>p.pos!=='GOAL');
+      if(eff==='plus1') G.nextMod.plus1++;
+      if(['minus1','healMinus1','helpCost','extinguishOne','allWaterMinus1'].includes(eff)) G.nextMod.minus1++;
+      if(eff==='blackout') { G.nextMod.noFirstAid=true; G.nextMod.noBagMinus1=true; }
+      if(eff==='noBagMinus1') G.nextMod.noBagMinus1=true;
+      if(['allFood','allWaterMinus1','allChoice'].includes(eff)) {
+        for(const p of active) {
+          let k=eff==='allFood'?'food':eff==='allWaterMinus1'?'water':ITEM_KEYS.find(k=>!p.hand.includes(k) && G.supply[k]>0)||'food';
+          await gainItem(p,k,true);
+        }
+      }
+      if(eff==='healMinus1') active.forEach(p=>p.exhausted=false);
+      if(eff==='waterOrExhaust') active.forEach(p=>{ if(!consumeItem(p,'water')) p.exhausted=true; });
+      if(eff==='lowExhaust') active.filter(p=>NODES[p.pos].zone==='low' ).forEach(p=>p.exhausted=true);
+      if(eff==='injureOne') { const p=active.find(p=>!p.hand.includes('firstaid')); if(p) p.exhausted=true; }
+      if(eff==='rushRisk') { G.nextMod.plus1++; active.filter(p=>!p.hand.includes('firstaid')).forEach(p=>p.exhausted=true); }
+      if(eff==='helpCost') active.forEach(p=>{ if(!consumeItem(p,'food')) consumeItem(p,'water'); });
+      if(eff==='preGateExtra' && active.some(p=>PRE_GATE_IDS.has(p.pos))) await changeDanger(1,'橋の手前に仲間');
+      if(eff==='spreadFire') { const spots=['R1','R3','M2','M4','M5','H3','H4','H5'].filter(id=>!G.fires.has(id)); if(spots.length) G.fires.add(spots[Math.floor(Math.random()*spots.length)]); }
+      if(eff==='extinguishOne' && G.fires.size) { G.fires.delete([...G.fires][0]); G.stats.extinguished++; }
+      renderAll();
+    }
+    function renderAll() {
+      if(!G) return;
+      renderHUD(); renderBoard(); renderPlayers(); renderConsole(); renderLogs();
+      for(const k of ITEM_KEYS) { const el=$('sup'+k[0].toUpperCase()+k.slice(1)); if(el) el.textContent=`${ITEMS[k].icon}${ITEMS[k].name} ${G.supply[k]}`; }
+    }
+    function renderHUD() {
+      $('hudScenario').textContent=SCENARIOS[G.scenario].icon+' '+SCENARIOS[G.scenario].name;
+      $('hudRound').textContent=`第${G.round}ラウンド`;
+      $('hudWave').textContent=`災害 第${G.round<=2?1:G.round<=5?2:3}段階`;
+      $('hudGateBadge').textContent=G.gateOpened?'🔓 ロック解除済み':G.round<=3?`⏳ 探索期限 R3終了｜あと${4-G.round}R`:'⏳ 期限超過：毎R危険+1';
+      const missing=getMissingGateItems();
+      $('hudNav').textContent=G.phase==='GAME_OVER'?'ゲーム終了':`🎯 ${G.players[G.turnIdx].name}の番 ｜ 不足：${missing.length?missing.map(k=>ITEMS[k].icon).join(' '):'なし'}`;
+      $('hudMoodPill').textContent=`⚠️ 危険 ${G.danger}/${G.maxDanger}`;
+      $('hudGauge').style.gridTemplateColumns=`repeat(${G.maxDanger},minmax(0,1fr))`;
+      $('hudGauge').innerHTML=Array.from({length:G.maxDanger},(_,i)=>`<span class="gauge-cell" style="${i<G.danger?'background:#ef4444;color:white':''}">${i+1}</span>`).join('');
+      $('hudMods').textContent=[G.roundMod.plus1?`+${G.roundMod.plus1}歩`:'',G.roundMod.minus1?`-${G.roundMod.minus1}歩`:'',G.roundMod.noFirstAid?'停電':''].filter(Boolean).join(' ');
+      const forecast=G.scenario==='typhoon'||G.players.some(p=>p.role==='weather');
+      $('hudForecast').classList.toggle('hidden',!forecast);
+      $('hudForecast').textContent=G.deck[0]?`📡 次：${G.deck[0].title}`:'📡 次：不明';
+      $('turnProgressPill').textContent=`行動済 ${G.actedIds.size}/${G.count}`;
+      ['ph1','ph2','ph3'].forEach((id,i)=>{ $(id).style.borderColor=(i===0&&['TURN','CHOOSE_MOVE'].includes(G.phase))?'#f59e0b':'var(--border)'; });
+    }
+    function renderBoard() {
+      const svg=$('boardSvg');
+      // Show the exploration region enlarged. Reveal the full map after the gate opens.
+      const exploring = !G.gateOpened;
+      svg.setAttribute('viewBox', exploring ? '0 0 850 560' : '0 0 1140 560');
+      const mapLabel = $('mapStageLabel');
+      if (mapLabel) mapLabel.textContent = exploring ? '🔎 探索エリア｜ゲートの先はロック解除後に表示' : '🏁 ロック解除！全体マップ';
+      const active=G.phase==='CHOOSE_MOVE' && G.moveCtx;
+      const reachable=active?G.moveCtx.paths:new Map();
+      const edges=DIRECTED_EDGES.map(([a,b])=>{
+        const n=NODES[a],m=NODES[b],closed=(a==='G2'||b==='G2')&&G.g2Collapsed&&!G.g2TempRepaired;
+        return `<line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}" stroke="${closed?'#dc2626':'var(--map-edge)'}" stroke-width="${closed?5:3}" stroke-dasharray="${closed?'8 6':'none'}" opacity=".8"/>`;
+      }).join('');
+      const nodes=NODE_DEFS.map(n=>{
+        const r=reachable.has(n.id),fire=isOnFire(n.id),flood=isFlooded(n.id);
+        const fill=n.zone==='hill'?'var(--map-hill)':n.zone==='low'?'var(--map-low)':n.zone==='high'?'var(--map-high)':'var(--map-node-bg)';
+        const count=G.stock[n.id];
+        return `<g class="node-hit ${r?'reachable':''}" ${r?`onclick="executeMove('${n.id}')"`:''}>
+          ${r?`<circle class="reach-ring" cx="${n.x}" cy="${n.y}" r="35" fill="none" stroke="#10b981" stroke-width="4"/>`:''}
+          <circle cx="${n.x}" cy="${n.y}" r="29" fill="${fill}" stroke="${fire?'#ef4444':r?'#059669':'var(--map-node-stroke)'}" stroke-width="${r?4:2.5}"/>
+          <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="21">${fire?'🔥':G.scenario==='quake'&&n.qIcon?n.qIcon:n.icon}</text>
+          <text x="${n.x}" y="${n.y+46}" text-anchor="middle" font-size="12" font-weight="900" fill="var(--map-node-text)">${esc(nodeName(n.id))}</text>
+          ${count!==undefined?`<text x="${n.x}" y="${n.y-35}" text-anchor="middle" font-size="12" fill="var(--map-node-text)">📦${count}</text>`:''}
+          ${flood?`<text x="${n.x+23}" y="${n.y-20}" font-size="15">🌊</text>`:''}
+        </g>`;
+      }).join('');
+      const pawns=G.players.map((p,i)=>{
+        const n=NODES[p.pos],others=G.players.slice(0,i).filter(q=>q.pos===p.pos).length;
+        return `<g class="pawn-group"><circle cx="${n.x-19+others*15}" cy="${n.y-23-others*3}" r="12" fill="${p.color.hex}" stroke="white" stroke-width="3"/><text x="${n.x-19+others*15}" y="${n.y-19-others*3}" text-anchor="middle" font-size="12" font-weight="900" fill="white">${i+1}</text></g>`;
+      }).join('');
+      svg.innerHTML=`<rect width="1140" height="560" fill="var(--map-bg)"/><path d="M0 390 Q350 420 730 380 L850 560 L0 560Z" fill="var(--map-river)" opacity=".15"/><path d="M810 0 L1140 0 L1140 560 L840 560Z" fill="var(--map-hill)" opacity=".35"/>${edges}<g id="svgFxLayer"></g>${nodes}${pawns}`;
+    }
+    function renderPlayers() {
+      $('playersList').innerHTML=G.players.map(p=>`<div class="player-card ${G.turnIdx===p.id?'active':''} ${G.actedIds.has(p.id)?'done':''}" style="border-left:5px solid ${p.color.hex}"><div style="font-weight:900">${p.id+1}. ${esc(p.name)} ${p.exhausted?'💫':''} ${p.pos==='GOAL'?'🏁':''}</div><div style="font-size:11px;color:var(--text-sub)">${esc(nodeName(p.pos))} ${p.role?`｜${ROLES[p.role].icon}${ROLES[p.role].name}`:''}</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${p.hand.map(k=>`<span class="item-chip ${ITEMS[k].cls}">${ITEMS[k].icon}</span>`).join('')||'物資なし'}</div></div>`).join('');
+    }
+    function renderConsole() {
+      const el=$('actionConsole'),p=G.players[G.turnIdx];
+      const header=`<h3 style="margin:0 0 8px">🎮 ${esc(p.name)}の操作</h3>`;
+      if(G.phase==='GAME_OVER') { el.innerHTML=header+'ゲーム終了'; return; }
+      if(G.phase==='BUSY') { el.innerHTML=header+'⏳ 処理中…'; return; }
+      if(G.phase==='CHOOSE_MOVE') {
+        const m=G.moveCtx;
+        el.innerHTML=header+`<div class="step-calc-bar">🎲 ${m.roll} ｜ 移動 ${m.steps}歩</div><p style="font-size:12px">緑色のマスを選択してください。</p><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="setDashItem(null)">通常</button>${['water','food'].filter(k=>p.hand.includes(k)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="setDashItem('${k}')">${ITEMS[k].icon} ダッシュ</button>`).join('')}</div><details class="extra-actions"><summary>📍 移動先を一覧から選ぶ</summary><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px">${[...m.paths.keys()].map(id=>`<button class="btn btn-emerald" style="font-size:11px" onclick="executeMove('${id}')">${esc(nodeName(id))}</button>`).join('')||'移動先なし'}</div></details><p><button class="btn btn-ghost" onclick="G.phase='TURN';G.moveCtx=null;renderAll()">戻る</button></p>`;
+        return;
+      }
+      if(p.pos==='GOAL') {
+        el.innerHTML=header+`<p>🏁 避難完了！</p>${!p.goalSkillUsed?`<button class="btn btn-sky" onclick="goalCheer()">📣 仲間を応援（+1歩）</button>`:''}<button class="btn btn-ghost" onclick="endPlayerTurn()">次へ</button>`;
+        return;
+      }
+      if(p.exhausted) {
+        el.innerHTML=header+`<p>💫 ヘトヘト！回復が必要です。</p>${p.role==='nurse' && !p.nurseRecoveryUsed && p.hand.includes('firstaid') ? '<button class="btn btn-emerald" onclick="actRecover(\'free\')">🩺 特技：無料回復（1回）</button>' : ''}${['firstaid','water','food'].filter(k=>p.hand.includes(k)&&!(k==='firstaid'&&G.roundMod.noFirstAid)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="actRecover('${k}')">${ITEMS[k].icon} 回復</button>`).join('')}<button class="btn btn-rose" onclick="actRecover('danger')">🆘 SOS回復（危険+1・手番終了）</button>`;
+        return;
+      }
+      el.innerHTML=header+`<div class="main-actions"><button class="btn btn-primary" onclick="rollDice()">🎲 進む（サイコロ）</button><button class="btn btn-sky" onclick="actPrepare()">📦 備える</button></div><details class="extra-actions"><summary>🤝 その他の行動・切り札</summary><div class="secondary-actions"><button class="btn btn-emerald" onclick="actPass()" ${p.passedThisTurn>=maxPasses(p)||!G.players.some(q=>canPass(p,q))?'disabled':''}>🤝 受け渡し</button><button class="btn btn-amber" onclick="actExtinguish()" ${getExtinguishableFires(p).length?'':'disabled'}>🚒 消火</button>${p.role&&!p.ultUsed?`<button class="btn btn-purple" onclick="actUltimate()">✨ 切り札</button>`:''}<button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 手番を終了</button></div></details>`;
+    }
+    function goalCheer() { if(!G || G.phase!=='TURN') return; const p=G.players[G.turnIdx]; if(p.pos!=='GOAL'||p.goalSkillUsed)return; const q=G.players.find(q=>q.pos!=='GOAL'); if(q) q.cheerBoost++; p.goalSkillUsed=true; addLog(`📣 ${p.name}が${q?.name||'仲間'}を応援`,'good'); endPlayerTurn(); }
+    function renderLogs() { if(!G)return; $('logList').innerHTML=G.logs.slice(0,20).map(l=>`<div style="color:${l.type==='danger'?'#ef4444':'var(--text-sub)'}">R${l.r} ${esc(l.msg)}</div>`).join(''); }
+    function finishGame(won,reason='') {
+      if(!G)return;
+      G.phase='GAME_OVER';
+      if(FX.raf) {cancelAnimationFrame(FX.raf); FX.raf=null;}
+      won?SFX.win():SFX.lose();
+      $('modalBackdrop').classList.add('hidden'); $('gameScreen').classList.add('hidden'); $('resultScreen').classList.remove('hidden');
+      $('resultCard').innerHTML=`<div style="padding:32px;text-align:center"><h1>${won?'🎉 全員避難成功！':'⚠️ ゲームオーバー'}</h1><p>${esc(reason|| (won?'全員が高台ひなん所に到着しました！':'危険度が上限に達しました。'))}</p><p>ラウンド：${G.round} ｜ 危険度：${G.danger}/${G.maxDanger}</p><p>ダッシュ：${G.stats.dashes}回 ｜ 受け渡し：${G.stats.passes}回 ｜ 消火：${G.stats.extinguished}回</p><button class="btn btn-primary" onclick="confirmTitle()">↺ もう一度遊ぶ</button></div>`;
+    }
+    function confirmTitle() {
+      if(G && G.phase!=='GAME_OVER' && !confirm('タイトルに戻りますか？進行状況は失われます。'))return;
+      if(FX.raf) {cancelAnimationFrame(FX.raf); FX.raf=null;}
+      G=null; $('modalBackdrop').classList.add('hidden'); $('episodeOverlay').classList.add('hidden'); $('guideModal').classList.add('hidden');
+      $('gameScreen').classList.add('hidden'); $('resultScreen').classList.add('hidden'); $('setupScreen').classList.remove('hidden');
+      document.body.dataset.mood='0'; window.scrollTo(0,0);
+    }
+    document.addEventListener('keydown',e=>{ if(e.key==='Enter' && !$('episodeOverlay').classList.contains('hidden') && e.target.tagName!=='BUTTON') advanceEpisode(); });
+    renderSetupPlayers();
+
+  </script>
+</body>
+</html>
