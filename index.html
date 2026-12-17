@@ -797,12 +797,12 @@
     const ITEM_KEYS = ['water', 'food', 'firstaid', 'bag'];
 
     const ROLES = {
-      rescue:   { id:'rescue',   name:'レスキュー隊員', icon:'🚒', desc:'水3枚重さ無効／切り札：同じマスの仲間1人を回復' },
-      nurse:    { id:'nurse',    name:'救命ナース',     icon:'🩺', desc:'救急セットで回復するとき消費しない（ゲーム中1回）／切り札：自分と同じマスの仲間を全員回復' },
+      rescue:   { id:'rescue',   name:'レスキュー隊員', icon:'🚒', desc:'同じマスか隣のマスの仲間を手番開始時に1人回復／切り札：同じルートの仲間を救助' },
+      nurse:    { id:'nurse',    name:'救命ナース',     icon:'🩺', desc:'各ラウンド最初の救急セット回復は消費しない／切り札：自分と同じマスの仲間を全員回復' },
       weather:  { id:'weather',  name:'気象予報士',     icon:'📡', desc:'各ラウンド最初に次の災害を確認／切り札：次の災害カードを山札の底へ送る' },
-      cook:     { id:'cook',     name:'コック',         icon:'🍳', desc:'「備える」で食料を選ぶと追加1枚（ゲーム中1回）／切り札：同じマスの仲間に食料1枚ずつ配る' },
-      engineer: { id:'engineer', name:'エンジニア',     icon:'🔧', desc:'水なし消火（ゲーム中1回）／切り札：崩落した下の橋を1R復旧or即消火1か所' },
-      scout:    { id:'scout',    name:'スカウト',       icon:'🏃', desc:'ダッシュ時に+1歩（ゲーム中1回）／切り札：次の移動で+1歩' }
+      cook:     { id:'cook',     name:'コック',         icon:'🍳', desc:'偶数ラウンドの「備える」で食料+1枚／切り札：同じマスの仲間に食料1枚ずつ配る' },
+      engineer: { id:'engineer', name:'エンジニア',     icon:'🔧', desc:'各ラウンド最初の消火は水不要／切り札：崩落した下の橋を1R復旧or即消火1か所' },
+      scout:    { id:'scout',    name:'スカウト',       icon:'🏃', desc:'各ラウンド最初のダッシュは+1歩／切り札：次の移動で+1歩' }
     };
     const ROLE_KEYS = Object.keys(ROLES);
 
@@ -821,24 +821,24 @@
 
     const NODE_DEFS = [
       { id:'S',    x:55,   y:285, zone:'start', name:'まちのスタート', qName:'広場スタート', icon:'🏠', sub:'スタート' },
-      // 川沿い特急 / せまい路地（4歩でG2、在庫常に1、袋なし）
-      { id:'R1',   x:210,  y:462, zone:'low',   name:'川沿い東',     qName:'せまい路地東', icon:'🩹', sub:'救急+1/水+1', gains:['firstaid','water'], hasStock:true, alwaysOne:true },
-      { id:'R2',   x:410,  y:462, zone:'low',   name:'河川敷道',     qName:'木造路地',     icon:'🩹', sub:'救急+1/食+1', gains:['firstaid','food'],  hasStock:true, alwaysOne:true },
-      { id:'R3',   x:605,  y:462, zone:'low',   name:'水門まえ',     qName:'路地出口',     icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true, alwaysOne:true },
+      // 商店街 / せまい路地（4歩でG2、在庫常に1、袋なし）
+      { id:'R1',   x:210,  y:462, zone:'low',   name:'商店街入口',     qName:'せまい路地東', icon:'🩹', sub:'救急+1/水+1', gains:['firstaid','water'], hasStock:true, alwaysOne:true },
+      { id:'R2',   x:410,  y:462, zone:'low',   name:'商店街通り',     qName:'木造路地',     icon:'🩹', sub:'救急/袋/食+1', gains:['firstaid','bag','food'], hasStock:true, alwaysOne:true },
+      { id:'R3',   x:605,  y:462, zone:'low',   name:'商店街出口',     qName:'路地出口',     icon:'💧', sub:'水+1/食+1',   gains:['water','food','bag'],     hasStock:true, alwaysOne:true },
       // 住宅通り / 中央通り（6歩でG1）
       { id:'M1',   x:165,  y:285, zone:'mid',   name:'ご近所広場',   qName:'中央パン屋',   icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
       { id:'M2',   x:285,  y:285, zone:'mid',   name:'町内診療所',   qName:'中央薬局',     icon:'🩹', sub:'救急+1',      gains:['firstaid'],         hasStock:true },
       { id:'M3',   x:410,  y:285, zone:'mid',   name:'大雨エリア',   qName:'ブロック塀',   icon:'🌧️', qIcon:'🧱', sub:'危険+1', dangerPlus:1 },
       { id:'M4',   x:535,  y:285, zone:'mid',   name:'駅前給水',     qName:'中央給水所',   icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
       { id:'M5',   x:660,  y:285, zone:'mid',   name:'防災倉庫前',   qName:'中央倉庫',     icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
-      // 商店街 / 広い大通り（8歩でG1、救急なし）
-      { id:'H1',   x:148,  y:92,  zone:'high',  name:'商店街入口',   qName:'大通り入口',   icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
+      // 住宅街 / 広い大通り（8歩でG1、救急なし）
+      { id:'H1',   x:148,  y:92,  zone:'high',  name:'住宅街入口',   qName:'大通り入口',   icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
       { id:'H2',   x:236,  y:78,  zone:'high',  name:'アウトドア店', qName:'スポーツ店',   icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
       { id:'H3',   x:324,  y:78,  zone:'high',  name:'スーパー',     qName:'大型スーパー', icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
       { id:'H4',   x:412,  y:78,  zone:'high',  name:'給水スタンド', qName:'公園給水',     icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
       { id:'H5',   x:500,  y:78,  zone:'high',  name:'ホーム店',     qName:'ホーム店',     icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
-      { id:'H6',   x:588,  y:78,  zone:'high',  name:'商店街広場',   qName:'大通り広場',   icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
-      { id:'H7',   x:676,  y:106, zone:'high',  name:'商店街出口',   qName:'備蓄倉庫',     icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
+      { id:'H6',   x:588,  y:78,  zone:'high',  name:'住宅街広場',   qName:'大通り広場',   icon:'💧', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
+      { id:'H7',   x:676,  y:106, zone:'high',  name:'住宅街出口',   qName:'備蓄倉庫',     icon:'🥫', sub:'食+2',        gains:['food','food'],      hasStock:true },
       // ゲート
       { id:'G1',   x:780,  y:205, zone:'gate',  name:'上の橋',       qName:'北の門',       icon:'🏗️', sub:'安全ゲート',  isGate:true },
       { id:'G2',   x:780,  y:420, zone:'gate',  name:'下の橋',       qName:'南の門',       icon:'🌉', sub:'危5崩落',     isGate:true, collapsible:true },
@@ -860,7 +860,7 @@
       ['R1','R2'],['R2','R3'],['R3','G2'],
       ['M1','M2'],['M2','M3'],['M3','M4'],['M4','M5'],['M5','G1'],
       ['H1','H2'],['H2','H3'],['H3','H4'],['H4','H5'],['H5','H6'],['H6','H7'],['H7','G1'],
-      ['R1','M2'],['R2','M4'],['R3','M5'],['M2','R3'],['M4','G2'],['M2','H4'],['H4','M4'],['H6','M5'],
+      ['R2','M4'],
       ['G2','A1'],['G2','B1'],['G1','A1'],['G1','B1'],
       ['A1','A2'],['A2','GOAL'],
       ['B1','B2'],['B2','B3'],['B3','B4'],['B4','GOAL']
@@ -1682,15 +1682,6 @@
       G.moveCtx = null;
       G.hoverDest = null;
 
-      // 救命ナースのパッシブ：ターン開始時にコスト0で自動回復
-      if (false && p.role === 'nurse' && p.exhausted && !p.nurseRecoveryUsed && p.hand.includes('firstaid')) {
-        p.nurseRecoveryUsed = true;
-        p.exhausted = false;
-        SFX.gain();
-        spawnFloat(p.pos, '🩺 ナース特技回復！', '#86efac');
-        addLog(`🩺 ${p.name}は救命ナースの特技でヘトヘト回復！`, 'good');
-      }
-
       if (p.pos === 'GOAL' && p.goalSkillUsed) {
         G.actedIds.add(p.id);
         beginPlayerTurn();
@@ -1745,7 +1736,7 @@
       if (!G || G.phase !== 'TURN') return;
       const p=G.players[G.turnIdx];
       const pick=await modalPrepareOnly(p,'📦 備える：水または食料を入手',true);
-      if (pick && pick !== 'double') { await gainItem(p,pick); if (p.role==='cook' && pick==='food' && !p.cookBonusUsed) { p.cookBonusUsed=true; await gainItem(p,'food'); } }
+      if (pick && pick !== 'double') { await gainItem(p,pick); if (p.role==='cook' && pick==='food' && G.round%2===0 && p.cookPassiveRound!==G.round) { p.cookPassiveRound=G.round; await gainItem(p,'food'); } }
       if (pick === 'double') {
         p.riskySearchUsed = true;
         const first = await modalPrepareOnly(p,'⚡ 欲張り探索：1つ目の物資');
@@ -1777,8 +1768,9 @@
       const p=G.players[G.turnIdx]; if (!p.exhausted) return;
       if (item==='danger') { p.exhausted=false; if (await changeDanger(1,'SOS回復')) return; endPlayerTurn(); return; }
       if (item!=='free' && (item==='firstaid' && G.roundMod.noFirstAid || !consumeItem(p,item))) return;
-      if (item==='free' && (p.role!=='nurse' || p.nurseRecoveryUsed || !p.hand.includes('firstaid'))) return;
-      if (item==='free') p.nurseRecoveryUsed=true;
+      if (item==='free' && (p.role!=='nurse' || !p.hand.includes('firstaid') || p.nursePassiveRound===G.round || G.roundMod.noFirstAid)) return;
+      if (item==='free') p.nursePassiveRound=G.round;
+      
       p.exhausted=false; addLog(`💖 ${p.name}が回復`,'good'); renderAll();
     }
     async function actExtinguish() {
@@ -1787,7 +1779,7 @@
       if (!fires.length) return;
       const id=await showModal(`<h3>🔥 消火する場所</h3>${fires.map(id=>`<button class="btn btn-amber" onclick="window._res('${id}')">${esc(nodeName(id))}</button>`).join('')}<p><button class="btn btn-ghost" onclick="window._res(null)">やめる</button></p>`);
       if (!id) return;
-      if (p.role==='engineer' && !p.engineerFreeUsed) p.engineerFreeUsed=true; else if (!consumeItem(p,'water')) return;
+      if (p.role==='engineer' && p.engineerPassiveRound!==G.round) p.engineerPassiveRound=G.round; else if (!consumeItem(p,'water')) return;
       G.fires.delete(id); G.stats.extinguished++; addLog(`🚒 ${p.name}が${nodeName(id)}を消火`,'good');
       await changeDanger(-1,'消火'); if (G.phase!=='GAME_OVER') endPlayerTurn();
     }
@@ -1804,7 +1796,7 @@
       addLog(`✨ ${p.name}の切り札：${ROLES[p.role].name}`,'good'); renderAll();
     }
     function moveSteps(p,base,dash=0) {
-      const heavy=p.hand.filter(k=>k==='water').length>=3 && p.role!=='rescue'?1:0;
+      const heavy=p.hand.filter(k=>k==='water').length>=3?1:0;
       const bagPenalty=G.roundMod.noBagMinus1 && !hasBag(p)?1:0;
       return Math.max(1,base+dash+G.roundMod.plus1-G.roundMod.minus1-heavy-bagPenalty+p.cheerBoost);
     }
@@ -1818,7 +1810,7 @@
     function refreshMoveCtx() {
       if (!G || G.phase!=='CHOOSE_MOVE' || !G.moveCtx) return;
       const p=G.players[G.turnIdx],m=G.moveCtx;
-      const bonus=m.dashItem?(p.role==='scout' && !p.scoutBonusUsed?2:1):0;
+      const bonus=m.dashItem?(p.role==='scout' && p.scoutPassiveRound!==G.round?2:1):0;
       m.steps=moveSteps(p,m.roll,bonus+(p.sprintActive?p.sprintVal:0));
       m.paths=computeReachablePaths(p,m.steps);
       renderAll();
@@ -1835,7 +1827,7 @@
       const p=G.players[G.turnIdx],m=G.moveCtx,path=m.paths.get(destId);
       if (!path) return;
       G.phase='BUSY';
-      if(m.dashItem) { consumeItem(p,m.dashItem); if(p.role==='scout') p.scoutBonusUsed=true; G.stats.dashes++; SFX.dash(); }
+      if(m.dashItem) { consumeItem(p,m.dashItem); if(p.role==='scout' && p.scoutPassiveRound!==G.round) p.scoutPassiveRound=G.round; G.stats.dashes++; SFX.dash(); }
       p.cheerBoost=0; p.sprintActive=false;
       const preGateMove = PRE_GATE_IDS.has(path[0]);
       for(const id of path.slice(1)) {
@@ -1858,7 +1850,7 @@
           const options=n.gains||ITEM_KEYS;
           const avail=[...new Set(options)].filter(k=>G.supply[k]>0);
           if(avail.length) {
-            const pick=await showModal(`<h3>${esc(nodeName(id))}：物資を入手</h3>${avail.map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${k}')">${ITEMS[k].icon}${ITEMS[k].name}</button>`).join('')}<p><button class="btn btn-ghost" onclick="window._res(null)">受け取らない</button></p>`);
+            const pick=await showModal(`<h3>${esc(nodeName(id))}：物資を入手</h3>${avail.map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${k}')">${ITEMS[k].icon}${ITEMS[k].name}</button>`).join('')}`);
             if(pick) { G.stock[id]--; await gainItem(p,pick); }
           }
         }
@@ -1994,7 +1986,7 @@
         return;
       }
       if(p.exhausted) {
-        el.innerHTML=header+`<p>💫 ヘトヘト！回復が必要です。</p>${p.role==='nurse' && !p.nurseRecoveryUsed && p.hand.includes('firstaid') ? '<button class="btn btn-emerald" onclick="actRecover(\'free\')">🩺 特技：無料回復（1回）</button>' : ''}${['firstaid','water','food'].filter(k=>p.hand.includes(k)&&!(k==='firstaid'&&G.roundMod.noFirstAid)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="actRecover('${k}')">${ITEMS[k].icon} 回復</button>`).join('')}<button class="btn btn-rose" onclick="actRecover('danger')">🆘 SOS回復（危険+1・手番終了）</button>`;
+        el.innerHTML=header+`<p>💫 ヘトヘト！回復が必要です。</p>${p.role==='nurse' && p.hand.includes('firstaid') && p.nursePassiveRound!==G.round && !G.roundMod.noFirstAid ? '<button class="btn btn-emerald" onclick="actRecover(\'free\')">🩺 パッシブ：このラウンドの無料回復</button>' : ''}${['firstaid','water','food'].filter(k=>p.hand.includes(k)&&!(k==='firstaid'&&G.roundMod.noFirstAid)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="actRecover('${k}')">${ITEMS[k].icon} 回復</button>`).join('')}<button class="btn btn-rose" onclick="actRecover('danger')">🆘 SOS回復（危険+1・手番終了）</button>`;
         return;
       }
       el.innerHTML=header+`<div class="main-actions"><button class="btn btn-primary" onclick="rollDice()">🎲 進む（サイコロ）</button><button class="btn btn-sky" onclick="actPrepare()">📦 備える</button></div><details class="extra-actions"><summary>🤝 その他の行動・切り札</summary><div class="secondary-actions"><button class="btn btn-emerald" onclick="actPass()" ${p.passedThisTurn>=maxPasses(p)||!G.players.some(q=>canPass(p,q))?'disabled':''}>🤝 受け渡し</button><button class="btn btn-amber" onclick="actExtinguish()" ${getExtinguishableFires(p).length?'':'disabled'}>🚒 消火</button>${p.role&&!p.ultUsed?`<button class="btn btn-purple" onclick="actUltimate()">✨ 切り札</button>`:''}<button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 手番を終了</button></div></details>`;
