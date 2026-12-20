@@ -427,11 +427,11 @@
     .main-grid { grid-template-columns: minmax(0,1fr); }
     @media(min-width:1120px) { .main-grid { grid-template-columns:minmax(0,3fr) minmax(270px,.95fr); } }
     .board-col { padding:10px; }
-    .board-stage { height: min(78vh,850px); min-height:490px; overflow-y:auto; overflow-x:hidden; }
+    .board-stage { height: min(60vh,620px); min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
     .board-aspect { aspect-ratio:auto; width:100%; height:auto; }
-    #boardSvg { display:block; width:100%;height:auto;min-height:980px; }
+    #boardSvg { display:block; width:100%;height:auto;min-height:0; }
     .map-stage-label { font-weight:900;font-size:14px;padding:7px 10px;border-radius:9px;background:var(--bg-sub);color:var(--text); }
-    @media(max-width:720px){.board-stage{min-height:360px}.board-aspect{min-height:350px}#boardSvg{min-height:350px}.map-stage-label{font-size:12px}}
+    @media(max-width:720px){.board-stage{height:min(52vh,480px);min-height:0}.board-aspect{min-height:0}#boardSvg{min-height:0}.map-stage-label{font-size:12px}}
 
     /* Ver.6: large touch targets for resource selection */
     #modalBox .item-choice {display:flex;justify-content:center;align-items:center;gap:12px;min-height:82px;padding:17px 14px;font-size:19px;font-weight:900;border-width:2px;border-radius:14px;line-height:1.4;text-align:center;white-space:normal;cursor:pointer;}
@@ -485,7 +485,19 @@
     @media(prefers-reduced-motion:reduce){#boardSvg .fx-rain,#boardSvg .fx-wind,#boardSvg .fx-smoke,#boardSvg .fx-water,#boardSvg .fx-crack,#boardSvg.disaster-impact{animation:none!important;transition:none!important}}
     .rescue-panel{display:grid;gap:9px;padding:12px;border:2px solid #fb7185;border-radius:14px;background:var(--bg-sub)}
     .rescue-panel .btn{min-height:55px;white-space:normal}
-  </style>
+    /* Ver.38: responsive embedded game board */
+    html, body { max-width:100%; overflow-x:hidden; }
+    .main-grid, .board-col, .board-stage, .board-aspect { min-width:0; max-width:100%; box-sizing:border-box; }
+    .board-stage { align-items:flex-start; justify-content:flex-start; }
+    .board-aspect { flex:none; }
+    #boardSvg { max-width:100%; }
+    @media(max-width:720px) { .main-grid {grid-template-columns:minmax(0,1fr)} .board-col {padding:5px} }
+   .route-time-legend {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:clamp(10px,1.4vw,13px);}
+.route-time-legend>div {background:var(--bg-sub);border:1px solid var(--border);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:3px;text-align:center;min-width:0;}
+.route-time-legend span {overflow-wrap:anywhere;}
+.route-time-legend p {grid-column:1/-1;margin:0;padding:4px 6px;text-align:center;background:var(--bg-sub);border-radius:6px;}
+@media(max-width:420px){.route-time-legend{grid-template-columns:1fr 1fr}.route-time-legend>div:last-of-type{grid-column:1/-1}}
+</style>
 <style>
 #exploreTimeBadge{background:linear-gradient(120deg,#0b3043,#14677c)!important;box-shadow:0 8px 24px #082e4055}
 .clock-row{display:flex;align-items:center;justify-content:center;gap:18px}.clock-row strong{display:block;font-size:27px;letter-spacing:1px}.clock-row small{display:block;font-size:12px;opacity:.88}.clock-face{width:76px;height:76px;border:5px solid #fff;border-radius:50%;background:#f4fbff;position:relative;flex-shrink:0;box-shadow:0 0 0 3px #3ba5b8}.clock-face:before{content:'12';position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:11px;color:#174257}.clock-face:after{content:'6';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font-size:11px;color:#174257}.clock-face i{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;border-radius:4px}.clock-hour{width:5px;height:21px;background:#174257;margin-left:-2.5px}.clock-minute{width:3px;height:29px;background:#e36a3a;margin-left:-1.5px}.clock-face b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;background:#174257;border-radius:50%}
@@ -518,7 +530,7 @@
       <div class="setup-hero">
         <div>
           <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.22);font-size:12px;font-weight:900;margin-bottom:6px;">
-            協力型脱出ボードゲーム・2〜4人プレイ
+            協力型脱出ボードゲーム
           </div>
           <h1 style="margin:0;font-size:34px;font-weight:900;letter-spacing:-0.02em;">ソナエダッシュDX</h1>
           <p style="margin:4px 0 0;font-size:13.5px;font-weight:700;opacity:0.96;">
@@ -555,7 +567,7 @@
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
               <h2 class="sec-title" style="margin:0;">プレイ人数・メンバー</h2>
               <div style="display:flex;gap:6px;">
-                <button type="button" onclick="setPlayerCount(1)" id="cnt1" class="btn btn-sky" style="padding:5px 12px;">1人</button><button type="button" onclick="setPlayerCount(2)" id="cnt2" class="btn btn-sky" style="padding:5px 12px;">2人</button>
+                <button type="button" onclick="setPlayerCount(1)" id="cnt1" class="btn btn-sky" style="padding:5px 12px;">1人</button><button type="button" onclick="setPlayerCount(2)" id="cnt2" class="btn btn-ghost" style="padding:5px 12px;">2人</button>
                 <button type="button" onclick="setPlayerCount(3)" id="cnt3" class="btn btn-ghost" style="padding:5px 12px;">3人</button>
                 <button type="button" onclick="setPlayerCount(4)" id="cnt4" class="btn btn-ghost" style="padding:5px 12px;">4人</button>
               </div>
@@ -666,6 +678,12 @@
       <!-- 左：26マスSVG盤面 -->
       <div class="panel board-col">
         <div id="mapStageLabel" class="map-stage-label" aria-live="polite">🔎 探索エリア</div>
+        <div id="routeTimeLegend" class="route-time-legend" aria-label="ルート別の移動時間と探索時間">
+  <div><strong>🛍️ 商店街</strong><span>移動5分｜20分で浸水</span></div>
+  <div><strong>🚦 大通り</strong><span>移動3分｜30分で浸水</span></div>
+  <div><strong>🏘️ 住宅街</strong><span>移動1分｜50分で浸水</span></div>
+  <p>🔎 物資探索：＋3分（住宅街は見つからなくても＋3分）</p>
+</div>
         <div class="board-stage">
           <div class="board-aspect">
             <svg id="boardSvg" viewBox="0 0 740 1450"></svg>
@@ -851,7 +869,7 @@
       { id:'H6',   x:610,  y:665,  zone:'high',  name:'住宅街の公民館',   qName:'住宅街の公民館',   icon:'🏡', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
       { id:'H7',   x:610,  y:760, zone:'high',  name:'住宅街の出口',   qName:'住宅街の出口',     icon:'🏠', sub:'食+2',        gains:['food','food'],      hasStock:true },
       // ゲート
-      { id:'G', x:370, y:895, zone:'gate', name:'中央ゲート', qName:'中央ゲート', icon:'🔓', sub:'全員集合＋4種類', isGate:true },
+      { id:'G', x:370, y:895, zone:'gate', name:'ゲート', qName:'ゲート', icon:'🚪', sub:'全員集合＋4種類', isGate:true },
       // 高台エリア（通過マスもすべて発動）
       { id:'A1',   x:210,  y:1030, zone:'cliff', name:'崖くずれ',     qName:'がれき道',     icon:'🪨', sub:'救急1/危+1',  highland:'A1' },
       { id:'A2',   x:210, y:1170, zone:'cliff', name:'くらやみ坂',   qName:'けむり坂',     icon:'🔦', sub:'袋所持/危+1', highland:'A2' },
@@ -1559,7 +1577,7 @@
         SFX.gateOpen();
         spawnGateBurst();
         showUnlockScene();
-        addLog('🤝 全員が中央ゲートに集合！ゲート解除！', 'good');
+        addLog('🤝 全員がゲートに集合！ゲート解除！', 'good');
         return true;
       }
       return false;
@@ -1759,7 +1777,7 @@
       el.style.display='block';
       if(el.dataset.cpuIds===G.players.filter(p=>p.ai).map(p=>p.id).join(',') && el.querySelector('select'))return;
       el.dataset.cpuIds=G.players.filter(p=>p.ai).map(p=>p.id).join(',');
-      el.innerHTML='<b>🤖 CPUへの指示（継続）</b>'+G.players.filter(p=>p.ai).map(p=>'<div style="margin-top:6px">'+p.name+' <select aria-label="CPU指示" onchange="setCpuOrder('+p.id+',this.value)" style="color:#142b39">'+[['shop','商店街で物資収集'],['road','大通りを進む'],['housing','住宅街を進む'],['gate','ゲートへ集合']].map(([v,t])=>'<option value="'+v+'" '+((p.cpuOrder||'safe')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div>').join('');
+      el.innerHTML='<b>🤖 CPUへの指示（継続）</b>'+G.players.filter(p=>p.ai).map(p=>'<div style="margin-top:6px">'+p.name+' <select aria-label="CPU指示" onchange="setCpuOrder('+p.id+',this.value)" style="color:#142b39">'+[['shop','商店街で物資収集'],['road','大通りを進む'],['housing','住宅街を進む'],['gate','おまかせ']].map(([v,t])=>'<option value="'+v+'" '+((p.cpuOrder||'safe')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div>').join('');
     }
     // Preserve select DOM and focus while the user is choosing an order.
     setInterval(()=>{ if(!G)return; const el=document.getElementById("cpuOrdersPanel"); if(el && el.style.display==="none")renderCpuOrders(); },1500);
@@ -2150,7 +2168,7 @@
       $('hudScenario').textContent=SCENARIOS[G.scenario].icon+' '+SCENARIOS[G.scenario].name;
       $('hudRound').textContent=G.stage==='explore'?`🕒 ${14+Math.floor((G.clockMin||0)/60)}:${String((G.clockMin||0)%60).padStart(2,'0')} ／ 残り${Math.max(0,50-(G.clockMin||0))}分`:`脱出 ${G.stageRound}/3R`;
       $('hudWave').textContent=`災害 第${G.round<=2?1:G.round<=5?2:3}段階`;
-      $('hudGateBadge').textContent=G.gateOpened?'🔓 脱出フェーズ':`🔒 全員が中央ゲートへ集合｜残り50分以内`;
+      $('hudGateBadge').textContent=G.gateOpened?'🔓 脱出フェーズ':`🔒 全員がゲートへ集合｜残り50分以内`;
       const missing=getMissingGateItems();
       $('hudNav').textContent=G.phase==='GAME_OVER'?'ゲーム終了':`🎯 ${G.players[G.turnIdx].name}の番 ｜ ${G.stage==='explore'?'ゲートへ全員集合':'全員で避難所へ'}`;
       $('hudMoodPill').textContent=G.stage==='explore'?`⚠️ 避難リスク ${G.danger}｜${G.danger>=6?'移動＋2分':G.danger>=3?'イベント対応＋2分':'通常'}`:`⚠️ 危険 ${G.danger}/${G.maxDanger}`;
@@ -2170,6 +2188,7 @@
       const exploring = !G.gateOpened;
       svg.setAttribute('viewBox', exploring ? '0 0 740 950' : '0 0 740 1450');
       const mapLabel = $('mapStageLabel');
+      const routeLegend=$('routeTimeLegend'); if(routeLegend) routeLegend.style.display=exploring?'grid':'none';
       if (mapLabel) mapLabel.textContent = exploring ? '🔎 探索エリア｜ゲートの先はロック解除後に表示' : '🏁 ロック解除！全体マップ';
       const active=G.phase==='CHOOSE_MOVE' && G.moveCtx;
       const reachable=active?G.moveCtx.paths:new Map();
@@ -2214,9 +2233,7 @@
         <rect x="78" y="0" width="175" height="960" rx="16" fill="#f59e0b" opacity=".07"/>
         <rect x="283" y="0" width="175" height="960" rx="16" fill="#64748b" opacity=".08"/>
         <rect x="488" y="0" width="220" height="960" rx="16" fill="#22c55e" opacity=".07"/>
-        ${edges}${floodFx}${quakeFx}<g id="svgFxLayer"></g>${nodes}${pawns}        <rect x="108" y="0" width="600" height="66" rx="10" fill="var(--map-node-bg)" opacity=".96"/><g font-size="20" font-weight="800" text-anchor="middle" fill="var(--map-node-text)" pointer-events="none">
-          <text x="165" y="27">商店街</text><text x="370" y="27">大通り</text><text x="605" y="27">住宅街</text><g font-size="11" font-weight="600"><text x="165" y="48">移動5分・20分で浸水</text><text x="370" y="48">移動3分・30分で浸水</text><text x="605" y="48">移動1分・50分まで探索可</text></g>
-        </g>`;
+        ${edges}${floodFx}${quakeFx}<g id="svgFxLayer"></g>${nodes}${pawns}`;
     }
     function renderPlayers() {
       $('playersList').innerHTML=G.players.map(p=>`<div class="player-card ${G.turnIdx===p.id?'active':''} ${G.actedIds.has(p.id)?'done':''}" style="border-left:5px solid ${p.color.hex}"><div style="font-weight:900">${p.id+1}. ${esc(p.name)} ${p.exhausted?'💫':''} ${p.pos==='GOAL'?'🏁':''}</div><div style="font-size:11px;color:var(--text-sub)">${esc(nodeName(p.pos))} ${p.role?`｜${ROLES[p.role].icon}${ROLES[p.role].name}`:''}</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${p.hand.map(k=>`<span class="item-chip ${ITEMS[k].cls}">${ITEMS[k].icon}</span>`).join('')||'物資なし'}</div></div>`).join('');
