@@ -274,7 +274,7 @@
        5. メインゲーム画面
        ========================================================================= */
     #gameScreen { max-width: 1680px; margin: 0 auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
-    @media (min-width: 1120px) { #gameScreen { height: 100vh; overflow: hidden; } }
+    @media (min-width: 1120px) { #gameScreen { min-height: 100vh; height:auto; overflow:visible; } }
 
     .hud-header { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
     .hud-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -431,6 +431,7 @@
     .board-aspect { aspect-ratio:auto; width:100%; height:auto; }
     #boardSvg { display:block; width:100%;height:auto;min-height:0; }
     .map-stage-label { font-weight:900;font-size:14px;padding:7px 10px;border-radius:9px;background:var(--bg-sub);color:var(--text); }
+    @media(min-width:1120px){.board-stage{height:min(66vh,760px)} .main-grid{align-items:start}}
     @media(max-width:720px){.board-stage{height:min(52vh,480px);min-height:0}.board-aspect{min-height:0}#boardSvg{min-height:0}.map-stage-label{font-size:12px}}
 
     /* Ver.6: large touch targets for resource selection */
@@ -518,11 +519,11 @@
 .timer-info{flex:1;min-width:0}.timer-label{font-size:12px;opacity:.85}.timer-info>strong{font-size:27px;display:block;margin:0 0 9px}
 @media(max-width:700px){.timer-info>strong{font-size:23px}.timer-ring{width:65px;height:65px}.timer-ring span{font-size:24px}}
 </style><style>
-#dxProgress{position:sticky;top:0;z-index:70;background:#102a43;color:#fff;padding:9px 13px;border-radius:12px;margin:8px auto;max-width:1050px;font-weight:800;text-align:center;box-shadow:0 4px 16px #0003;font-size:clamp(12px,3vw,16px)}
+#dxProgress{display:none;position:sticky;top:0;z-index:70;background:#102a43;color:#fff;padding:9px 13px;border-radius:12px;margin:8px auto;max-width:1050px;font-weight:800;text-align:center;box-shadow:0 4px 16px #0003;font-size:clamp(12px,3vw,16px)}
 #dxCut{position:fixed;inset:0;z-index:9999;background:#081524c9;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
 #dxCut.on{display:flex}#dxCutCard{width:min(440px,100%);background:#102a43;color:white;border:2px solid #4ac7ef;border-radius:22px;padding:30px 22px;text-align:center;box-shadow:0 20px 60px #0009;animation:dxIn .25s ease-out}#dxCutCard.escape{border-color:#ffb34e;background:#4a1928}#dxCutCard.event{border-color:#ff6e78}#dxCutCard.meal{border-color:#ffc46c}#dxCutTitle{font-size:clamp(24px,7vw,35px);font-weight:900;margin-bottom:12px}#dxCutSub{font-size:16px;line-height:1.7}#dxCutSkip{margin-top:18px;background:#fff;color:#142d43;border:0;border-radius:10px;padding:10px 24px;font-weight:800;cursor:pointer}@keyframes dxIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#dxCutCard{animation:none}}
 </style></head>
-<body data-mood="0" data-scenario="rain"><div id="dxProgress" role="status" aria-live="polite">ゲーム準備中</div><div id="dxCut" role="dialog" aria-label="進行案内" aria-modal="true"><div id="dxCutCard"><div id="dxCutTitle"></div><div id="dxCutSub"></div><button type="button" id="dxCutSkip" onclick="dxDismiss()">つづける ▶</button></div></div>
+<body data-mood="0" data-scenario="rain"><div id="dxProgress" role="status" aria-live="polite">ゲーム準備中</div><div id="dxCut" role="dialog" aria-label="進行案内" aria-modal="true"><div id="dxCutCard"><div id="dxCutTitle"></div><div id="dxCutSub"></div><button type="button" id="dxCutSkip" onclick="dxDismiss();dxNext()">つづける ▶</button></div></div>
   <div id="dangerVignette"></div>
   <div id="lightningOverlay"></div>
   <div id="redFlashOverlay"></div>
@@ -1190,6 +1191,7 @@
     // =========================================================================
     // 6. ゲーム状態＆初期化
     // =========================================================================
+    let dxIntroPending = false;
     let G = null;
 
     function shuffle(arr) {
@@ -1294,13 +1296,14 @@
 
       applyMood(G.danger, false);
       addLog(`ソナエダッシュDX 開始！（${SCENARIOS[sc].name}・${count}人・上限${maxDanger}）`, 'info');
+      dxIntroPending = !skipEp;
       renderAll();
       initParticles();
 
       if (skipEp) {
         beginPlayerTurn();
       } else {
-        playEpisode(sc, players.map(p => p.name), () => beginPlayerTurn());
+        playEpisode(sc, players.map(p => p.name), () => { dxIntroPending = false; renderAll(); beginPlayerTurn(); });
       }
     }
 
@@ -1766,7 +1769,7 @@
     const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let modalResolve = null;
     function showModal(content) {
-      dxShow('⚠️ イベント発生！','内容を確認して選択しよう','event',700);
+      dxQueue('⚠️ イベント発生！','内容を確認して選択しよう','event',700);
       $('modalBox').innerHTML = typeof content === 'function' ? content() : content;
       $('modalBackdrop').classList.remove('hidden');
       return new Promise(resolve => { modalResolve = resolve; window._res = value => {
@@ -2108,7 +2111,7 @@
       impactTimer=setTimeout(()=>board.classList.remove('disaster-impact'),700);
     }
     async function runMealAndDisaster() {
-      dxShow('🍙 食事・災害判定','物資の消費と災害を確認します','meal',1000);
+      dxQueue('🍙 食事・災害判定','物資の消費と災害を確認します','meal',1000);
       if(!G || G.phase==='GAME_OVER') return;
       addLog('🍽️ 食事タイム');
       for(const p of G.players.filter(p=>p.pos!=='GOAL')) {
@@ -2174,22 +2177,45 @@
       document.getElementById('dxCutSub').textContent=sub;
       document.getElementById('dxCutCard').className=kind;
       el.classList.add('on');const seq=++dxCutSeq;
-      dxCutTimer=setTimeout(()=>{if(seq===dxCutSeq)dxDismiss()},ms);
+      // Display lifetime is controlled by dxNext to preserve ordering.
+    }
+    let dxPending=[],dxBusy=false,dxLastEventKey='';
+    function dxQueue(title,sub,kind='turn',ms=900){
+      if(G?.phase==='GAME_OVER')return;
+      dxPending.push({title,sub,kind,ms});
+      if(!dxBusy)dxNext();
+    }
+    function dxNext(){
+      if(!dxPending.length){dxBusy=false;return;}
+      dxBusy=true;
+      const item=dxPending.shift();
+      dxShow(item.title,item.sub,item.kind,item.ms);
+      clearTimeout(dxCutTimer);
+      dxCutTimer=setTimeout(()=>{dxDismiss();dxNext()},item.ms);
     }
     function dxUpdate(){
+      if(dxIntroPending || !document.getElementById("episodeOverlay").classList.contains("hidden")) return;
       if(!G)return;
-      const p=G.players?.[G.turnIdx];
-      const stage=G.stage==='escape'?'脱出':'探索';
-      const rem=Math.max(0,50-(G.clockMin||0));
-      const detail=G.stage==='escape'?`第${G.stageRound}ラウンド｜危険度 ${G.danger}/4`:`残り${rem}分｜避難リスク ${G.danger}`;
-      const bar=document.getElementById('dxProgress');if(bar)bar.textContent=`${stage}フェーズ｜${detail}｜${p?(p.ai?'CPU ':'')+p.name:'準備中'}`;
-      if(G.phase==='GAME_OVER'){dxDismiss();return;}
-      if(dxLastStage!==G.stage){dxLastStage=G.stage;dxLastTurn='';dxLastRound=-1;dxShow(G.stage==='escape'?'🚨 脱出開始！':'🔎 探索開始！',G.stage==='escape'?'全員でゴールを目指そう！':'物資を集めてゲートへ集合しよう','escape',2000);}
-      if(G.stage==='escape'&&dxLastRound!==G.stageRound){dxLastRound=G.stageRound;dxShow(`🏃 脱出 第${G.stageRound}ラウンド`,`危険度 ${G.danger}/4`,'escape',1200);}
-      if(G.phase==='TURN'&&p){const key=G.stage+':'+G.stageRound+':'+G.turnIdx+':'+(G.stage==='explore'?(p.nextAt||0):G.round);
-        if(key!==dxLastTurn){dxLastTurn=key;dxShow(p.ai?'🤖 CPUの行動':'🎲 '+p.name+'の番',`現在地：${nodeName(p.pos)}`,'turn',650);}}
+      const p=G.players?.[G.turnIdx],escape=G.stage==='escape';
+      const stage=escape?'脱出':'探索';
+      const detail=escape?`第${G.stageRound}ラウンド｜危険度 ${G.danger}/4`:`残り${Math.max(0,50-(G.clockMin||0))}分｜避難リスク ${G.danger}`;
+      const bar=document.getElementById('dxProgress');
+      if(bar){bar.style.display='block';bar.textContent=`${stage}フェーズ｜${detail}｜${p?(p.ai?'CPU ':'')+p.name:'準備中'}`;}
+      if(G.phase==='GAME_OVER'){dxPending=[];dxBusy=false;dxDismiss();return;}
+      if(dxLastStage!==G.stage){
+        dxPending=[];dxBusy=false;dxDismiss();
+        dxLastStage=G.stage;dxLastTurn='';dxLastRound=escape?G.stageRound:-1;
+        dxQueue(escape?'🚨 脱出開始！':'🔎 探索開始！',escape?'全員でゴールを目指そう！':'物資を集めてゲートへ集合しよう','escape',1600);
+      }else if(escape&&dxLastRound!==G.stageRound){
+        dxLastRound=G.stageRound;
+        dxQueue(`🏃 脱出 第${G.stageRound}ラウンド`,`危険度 ${G.danger}/4`,'escape',1100);
+      }
+      if(G.phase==='TURN'&&p){
+        const key=G.stage+':'+G.stageRound+':'+G.turnIdx+':'+(escape?G.round:(p.nextAt||0));
+        if(key!==dxLastTurn){dxLastTurn=key;dxQueue(p.ai?'🤖 CPUの行動':'🎲 '+p.name+'の番',`現在地：${nodeName(p.pos)}`,'turn',600);}
+      }
     }
-    document.addEventListener('click',e=>{if(e.target?.id==='dxCut')dxDismiss()});
+    document.addEventListener('click',e=>{if(e.target?.id==='dxCut'){dxDismiss();dxNext()}});
 
     function renderAll() {
       dxUpdate();
@@ -2275,14 +2301,15 @@
     function renderPlayers() {
       $('playersList').innerHTML=G.players.map(p=>`<div class="player-card ${G.turnIdx===p.id?'active':''} ${G.actedIds.has(p.id)?'done':''}" style="border-left:5px solid ${p.color.hex}"><div style="font-weight:900">${p.id+1}. ${esc(p.name)} ${p.exhausted?'💫':''} ${p.pos==='GOAL'?'🏁':''}</div><div style="font-size:11px;color:var(--text-sub)">${esc(nodeName(p.pos))} ${p.role?`｜${ROLES[p.role].icon}${ROLES[p.role].name}`:''}</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${p.hand.map(k=>`<span class="item-chip ${ITEMS[k].cls}">${ITEMS[k].icon}</span>`).join('')||'物資なし'}</div></div>`).join('');
     }
+    function dxDisabledActions(){return `<div class="main-actions"><button class="btn btn-primary" disabled>🎲 進む（サイコロ）</button><button class="btn btn-sky" disabled>📦 備える</button></div><details class="extra-actions" open><summary>🤝 その他の行動・切り札</summary><div class="secondary-actions"><button class="btn" disabled>🤝 受け渡し</button><button class="btn" disabled>🚒 消火</button><button class="btn" disabled>✨ 切り札</button><button class="btn" disabled>⏭ 手番を終了</button></div><small>現在は操作できません</small></details>`;}
     function renderConsole() {
       const el=$('actionConsole'),p=G.players[G.turnIdx];
-      const header=`<h3 style="margin:0 0 8px">🎮 ${esc(p.name)}の操作</h3>`;
+      const header=`<h3 style="margin:0 0 8px">🎮 ${esc(p.name)}の操作 ${p.ai?'🤖 CPUが行動中':''}</h3>`;
       if(G.phase==='GAME_OVER') { el.innerHTML=header+'ゲーム終了'; return; }
-      if(G.phase==='BUSY') { el.innerHTML=header+'⏳ 処理中…'; return; }
+      if(G.phase==='BUSY') { el.innerHTML=header+'⏳ 処理中…'+dxDisabledActions(); return; }
       if(G.phase==='CHOOSE_MOVE') {
         const m=G.moveCtx;
-        el.innerHTML=header+`<div class="step-calc-bar">🎲 ${m.roll} ｜ 移動 ${m.steps}歩</div><p style="font-size:12px">緑色のマスを選択してください。</p><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="setDashItem(null)">通常</button>${['water','food'].filter(k=>p.hand.includes(k)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="setDashItem('${k}')">${ITEMS[k].icon} ダッシュ</button>`).join('')}</div><details class="extra-actions"><summary>📍 移動先を一覧から選ぶ</summary><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px">${[...m.paths.keys()].map(id=>`<button class="btn btn-emerald" style="font-size:11px" onclick="executeMove('${id}')">${esc(nodeName(id))}</button>`).join('')||'移動先なし'}</div></details><p><button class="btn btn-ghost" onclick="G.phase='TURN';G.moveCtx=null;renderAll()">戻る</button></p>`;
+        el.innerHTML=header+`<div class="step-calc-bar">🎲 ${m.roll} ｜ 移動 ${m.steps}歩</div><p style="font-size:12px">緑色のマスを選択してください。</p><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="setDashItem(null)">通常</button>${['water','food'].filter(k=>p.hand.includes(k)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="setDashItem('${k}')">${ITEMS[k].icon} ダッシュ</button>`).join('')}</div><details class="extra-actions" open><summary>📍 移動先を一覧から選ぶ</summary><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px">${[...m.paths.keys()].map(id=>`<button class="btn btn-emerald" style="font-size:11px" onclick="executeMove('${id}')">${esc(nodeName(id))}</button>`).join('')||'移動先なし'}</div></details><p><button class="btn btn-ghost" onclick="G.phase='TURN';G.moveCtx=null;renderAll()">戻る</button></p>`;
         return;
       }
       if(isMeetingNode(p.pos) && !G.gateOpened) {el.innerHTML=header+`<p>🤝 仲間を待っています。備えることはできません。</p><button class="btn btn-emerald" onclick="actMeetingCheer()">📣 応援する（次の移動+1）</button><button class="btn btn-emerald" onclick="actPass()">🤝 仲間に渡す</button><button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 待機する</button>`;return;}
@@ -2303,7 +2330,7 @@
         return;
       }
       const locationActions = `${canRepeatSupply(p)?'<button class="btn btn-amber" onclick="actRepeatSupply()">📦 このマスでもう一度探す</button>':''}`;
-      el.innerHTML=header+`<div class="main-actions"><button class="btn btn-primary" onclick="rollDice()">🎲 進む（サイコロ）</button><button class="btn btn-sky" onclick="actPrepare()">📦 備える</button></div><div class="main-actions" style="margin-top:8px">${locationActions}</div><details class="extra-actions"><summary>🤝 その他の行動・切り札</summary><div class="secondary-actions"><button class="btn btn-emerald" onclick="actPass()" ${p.passedThisTurn>=maxPasses(p)||!G.players.some(q=>canPass(p,q))?'disabled':''}>🤝 受け渡し</button><button class="btn btn-amber" onclick="actExtinguish()" ${getExtinguishableFires(p).length?'':'disabled'}>🚒 消火</button>${p.role&&!p.ultUsed?`<button class="btn btn-purple" onclick="actUltimate()">✨ 切り札</button>`:''}<button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 手番を終了</button></div></details>`;
+      el.innerHTML=header+`<div class="main-actions"><button class="btn btn-primary" onclick="rollDice()">🎲 進む（サイコロ）</button><button class="btn btn-sky" onclick="actPrepare()">📦 備える</button></div><div class="main-actions" style="margin-top:8px">${locationActions}</div><details class="extra-actions" open><summary>🤝 その他の行動・切り札</summary><div class="secondary-actions"><button class="btn btn-emerald" onclick="actPass()" ${p.passedThisTurn>=maxPasses(p)||!G.players.some(q=>canPass(p,q))?'disabled':''}>🤝 受け渡し</button><button class="btn btn-amber" onclick="actExtinguish()" ${getExtinguishableFires(p).length?'':'disabled'}>🚒 消火</button>${p.role&&!p.ultUsed?`<button class="btn btn-purple" onclick="actUltimate()">✨ 切り札</button>`:''}<button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 手番を終了</button></div></details>`;
     }
     function goalCheer() { if(!G || G.phase!=='TURN') return; const p=G.players[G.turnIdx]; if(p.pos!=='GOAL'||p.goalSkillUsed)return; const q=G.players.find(q=>q.pos!=='GOAL'); if(q) q.cheerBoost++; p.goalSkillUsed=true; addLog(`📣 ${p.name}が${q?.name||'仲間'}を応援`,'good'); endPlayerTurn(); }
     function renderLogs() { if(!G)return; $('logList').innerHTML=G.logs.slice(0,20).map(l=>`<div style="color:${l.type==='danger'?'#ef4444':'var(--text-sub)'}">R${l.r} ${esc(l.msg)}</div>`).join(''); }
