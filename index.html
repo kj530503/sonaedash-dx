@@ -517,8 +517,12 @@
 .timer-ring span{font-size:29px;font-weight:900}.timer-ring small{font-size:13px;margin-top:10px}
 .timer-info{flex:1;min-width:0}.timer-label{font-size:12px;opacity:.85}.timer-info>strong{font-size:27px;display:block;margin:0 0 9px}
 @media(max-width:700px){.timer-info>strong{font-size:23px}.timer-ring{width:65px;height:65px}.timer-ring span{font-size:24px}}
+</style><style>
+#dxProgress{position:sticky;top:0;z-index:70;background:#102a43;color:#fff;padding:9px 13px;border-radius:12px;margin:8px auto;max-width:1050px;font-weight:800;text-align:center;box-shadow:0 4px 16px #0003;font-size:clamp(12px,3vw,16px)}
+#dxCut{position:fixed;inset:0;z-index:9999;background:#081524c9;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#dxCut.on{display:flex}#dxCutCard{width:min(440px,100%);background:#102a43;color:white;border:2px solid #4ac7ef;border-radius:22px;padding:30px 22px;text-align:center;box-shadow:0 20px 60px #0009;animation:dxIn .25s ease-out}#dxCutCard.escape{border-color:#ffb34e;background:#4a1928}#dxCutCard.event{border-color:#ff6e78}#dxCutCard.meal{border-color:#ffc46c}#dxCutTitle{font-size:clamp(24px,7vw,35px);font-weight:900;margin-bottom:12px}#dxCutSub{font-size:16px;line-height:1.7}#dxCutSkip{margin-top:18px;background:#fff;color:#142d43;border:0;border-radius:10px;padding:10px 24px;font-weight:800;cursor:pointer}@keyframes dxIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#dxCutCard{animation:none}}
 </style></head>
-<body data-mood="0" data-scenario="rain">
+<body data-mood="0" data-scenario="rain"><div id="dxProgress" role="status" aria-live="polite">ゲーム準備中</div><div id="dxCut" role="dialog" aria-label="進行案内" aria-modal="true"><div id="dxCutCard"><div id="dxCutTitle"></div><div id="dxCutSub"></div><button type="button" id="dxCutSkip" onclick="dxDismiss()">つづける ▶</button></div></div>
   <div id="dangerVignette"></div>
   <div id="lightningOverlay"></div>
   <div id="redFlashOverlay"></div>
@@ -1731,7 +1735,10 @@
       p.sprintVal = 1;
       G.phase = 'TURN';
       G.moveCtx = null;
-      if(p.ai) setTimeout(()=>cpuTurn(p.id),250);
+      // Exhausted CPU players cannot roll: resolve recovery instead of stalling.
+      if(p.ai && p.exhausted) {
+        setTimeout(()=>{ if(G && G.phase==='TURN' && G.turnIdx===p.id && p.exhausted) actRecover('danger'); },250);
+      } else if(p.ai) setTimeout(()=>cpuTurn(p.id),250);
       G.hoverDest = null;
 
       if (p.pos === 'GOAL') {
@@ -1759,6 +1766,7 @@
     const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let modalResolve = null;
     function showModal(content) {
+      dxShow('⚠️ イベント発生！','内容を確認して選択しよう','event',700);
       $('modalBox').innerHTML = typeof content === 'function' ? content() : content;
       $('modalBackdrop').classList.remove('hidden');
       return new Promise(resolve => { modalResolve = resolve; window._res = value => {
@@ -1977,7 +1985,7 @@
     }
     function rollDice() {
       if (!G || G.phase!=='TURN') return;
-      const p=G.players[G.turnIdx]; if(p.exhausted || p.pos==='GOAL') return;
+      const p=G.players[G.turnIdx]; if(p.exhausted || p.pos==='GOAL') { renderAll(); return; }
       const roll=1+Math.floor(Math.random()*3); SFX.dice();
       G.moveCtx={roll,dashItem:null,sprintVal:1,paths:new Map()}; G.phase='CHOOSE_MOVE';
       refreshMoveCtx();
@@ -2100,6 +2108,7 @@
       impactTimer=setTimeout(()=>board.classList.remove('disaster-impact'),700);
     }
     async function runMealAndDisaster() {
+      dxShow('🍙 食事・災害判定','物資の消費と災害を確認します','meal',1000);
       if(!G || G.phase==='GAME_OVER') return;
       addLog('🍽️ 食事タイム');
       for(const p of G.players.filter(p=>p.pos!=='GOAL')) {
@@ -2155,7 +2164,35 @@
       if(eff==='extinguishOne' && G.fires.size) { G.fires.delete([...G.fires][0]); G.stats.extinguished++; }
       renderAll();
     }
+
+    // Visual-only cut-ins. Never block game logic or modal interaction.
+    let dxCutTimer=null, dxCutSeq=0, dxLastTurn='', dxLastStage='', dxLastRound=-1, dxLastMeal=-1;
+    function dxDismiss(){ clearTimeout(dxCutTimer); document.getElementById('dxCut')?.classList.remove('on'); }
+    function dxShow(title,sub,kind='turn',ms=900){
+      const el=document.getElementById('dxCut'); if(!el)return;
+      clearTimeout(dxCutTimer);document.getElementById('dxCutTitle').textContent=title;
+      document.getElementById('dxCutSub').textContent=sub;
+      document.getElementById('dxCutCard').className=kind;
+      el.classList.add('on');const seq=++dxCutSeq;
+      dxCutTimer=setTimeout(()=>{if(seq===dxCutSeq)dxDismiss()},ms);
+    }
+    function dxUpdate(){
+      if(!G)return;
+      const p=G.players?.[G.turnIdx];
+      const stage=G.stage==='escape'?'脱出':'探索';
+      const rem=Math.max(0,50-(G.clockMin||0));
+      const detail=G.stage==='escape'?`第${G.stageRound}ラウンド｜危険度 ${G.danger}/4`:`残り${rem}分｜避難リスク ${G.danger}`;
+      const bar=document.getElementById('dxProgress');if(bar)bar.textContent=`${stage}フェーズ｜${detail}｜${p?(p.ai?'CPU ':'')+p.name:'準備中'}`;
+      if(G.phase==='GAME_OVER'){dxDismiss();return;}
+      if(dxLastStage!==G.stage){dxLastStage=G.stage;dxLastTurn='';dxLastRound=-1;dxShow(G.stage==='escape'?'🚨 脱出開始！':'🔎 探索開始！',G.stage==='escape'?'全員でゴールを目指そう！':'物資を集めてゲートへ集合しよう','escape',2000);}
+      if(G.stage==='escape'&&dxLastRound!==G.stageRound){dxLastRound=G.stageRound;dxShow(`🏃 脱出 第${G.stageRound}ラウンド`,`危険度 ${G.danger}/4`,'escape',1200);}
+      if(G.phase==='TURN'&&p){const key=G.stage+':'+G.stageRound+':'+G.turnIdx+':'+(G.stage==='explore'?(p.nextAt||0):G.round);
+        if(key!==dxLastTurn){dxLastTurn=key;dxShow(p.ai?'🤖 CPUの行動':'🎲 '+p.name+'の番',`現在地：${nodeName(p.pos)}`,'turn',650);}}
+    }
+    document.addEventListener('click',e=>{if(e.target?.id==='dxCut')dxDismiss()});
+
     function renderAll() {
+      dxUpdate();
       let badge=document.getElementById('exploreTimeBadge');
       if(!badge){badge=document.createElement('div');badge.id='exploreTimeBadge';badge.style.cssText='background:#102d40;color:white;padding:10px 14px;border-radius:12px;font-weight:800;margin-top:10px';const header=document.querySelector('.hud-header');if(header)header.appendChild(badge);}
       if(badge){badge.style.display=G&&G.stage==='explore'?'block':'none';if(G&&G.stage==='explore'){const t=G.clockMin||0;badge.innerHTML=`<div class="clock-row"><div class="timer-ring" style="--progress:${Math.max(0,Math.min(100,(50-t)*2))}%;--timer-color:${t>=40?'#f87171':t>=25?'#fbbf24':'#67e8f9'}"><span>${Math.max(0,50-t)}</span><small>分</small></div><div class="timer-info"><div class="timer-label">探索終了まで</div><strong>残り ${Math.max(0,50-t)} 分</strong><div class="clock-details"><div>商店街の浸水まで <b>${Math.max(0,20-t)} 分</b></div><div>大通りの浸水まで <b>${Math.max(0,30-t)} 分</b></div><div>探索マップ全域水没まで <b>${Math.max(0,50-t)} 分</b></div></div></div></div>`;}}
