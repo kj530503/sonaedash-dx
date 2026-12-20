@@ -427,9 +427,9 @@
     .main-grid { grid-template-columns: minmax(0,1fr); }
     @media(min-width:1120px) { .main-grid { grid-template-columns:minmax(0,3fr) minmax(270px,.95fr); } }
     .board-col { padding:10px; }
-    .board-stage { min-height:490px; }
-    .board-aspect { aspect-ratio:auto; width:100%; height:100%; }
-    #boardSvg { width:100%;height:100%;min-height:480px; }
+    .board-stage { height: min(78vh,850px); min-height:490px; overflow-y:auto; overflow-x:hidden; }
+    .board-aspect { aspect-ratio:auto; width:100%; height:auto; }
+    #boardSvg { display:block; width:100%;height:auto;min-height:980px; }
     .map-stage-label { font-weight:900;font-size:14px;padding:7px 10px;border-radius:9px;background:var(--bg-sub);color:var(--text); }
     @media(max-width:720px){.board-stage{min-height:360px}.board-aspect{min-height:350px}#boardSvg{min-height:350px}.map-stage-label{font-size:12px}}
 
@@ -486,7 +486,26 @@
     .rescue-panel{display:grid;gap:9px;padding:12px;border:2px solid #fb7185;border-radius:14px;background:var(--bg-sub)}
     .rescue-panel .btn{min-height:55px;white-space:normal}
   </style>
-</head>
+<style>
+#exploreTimeBadge{background:linear-gradient(120deg,#0b3043,#14677c)!important;box-shadow:0 8px 24px #082e4055}
+.clock-row{display:flex;align-items:center;justify-content:center;gap:18px}.clock-row strong{display:block;font-size:27px;letter-spacing:1px}.clock-row small{display:block;font-size:12px;opacity:.88}.clock-face{width:76px;height:76px;border:5px solid #fff;border-radius:50%;background:#f4fbff;position:relative;flex-shrink:0;box-shadow:0 0 0 3px #3ba5b8}.clock-face:before{content:'12';position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:11px;color:#174257}.clock-face:after{content:'6';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font-size:11px;color:#174257}.clock-face i{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;border-radius:4px}.clock-hour{width:5px;height:21px;background:#174257;margin-left:-2.5px}.clock-minute{width:3px;height:29px;background:#e36a3a;margin-left:-1.5px}.clock-face b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;background:#174257;border-radius:50%}
+</style>
+<style>
+#exploreTimeBadge{width:100%;box-sizing:border-box;position:static!important;z-index:auto!important}
+#exploreTimeBadge .clock-row{justify-content:flex-start;gap:16px;text-align:left}
+#exploreTimeBadge .clock-row strong{font-size:27px;line-height:1.1;margin-bottom:5px}
+.clock-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;font-weight:600}
+.clock-details>div{background:#ffffff17;border:1px solid #ffffff30;padding:6px 10px;border-radius:7px;white-space:nowrap}
+.clock-details b{display:block;font-size:15px;color:#fff}
+@media(max-width:700px){.clock-details{grid-template-columns:1fr}.clock-details>div{display:flex;justify-content:space-between;gap:12px}.clock-details b{display:inline}.clock-face{width:65px;height:65px}}
+</style><style>
+#exploreTimeBadge .clock-row{align-items:center}
+.timer-ring{height:78px;width:78px;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--timer-color) var(--progress),#ffffff32 0);display:flex;align-items:center;justify-content:center;flex-direction:row;position:relative;color:white;isolation:isolate}
+.timer-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#0b3043;z-index:-1}
+.timer-ring span{font-size:29px;font-weight:900}.timer-ring small{font-size:13px;margin-top:10px}
+.timer-info{flex:1;min-width:0}.timer-label{font-size:12px;opacity:.85}.timer-info>strong{font-size:27px;display:block;margin:0 0 9px}
+@media(max-width:700px){.timer-info>strong{font-size:23px}.timer-ring{width:65px;height:65px}.timer-ring span{font-size:24px}}
+</style></head>
 <body data-mood="0" data-scenario="rain">
   <div id="dangerVignette"></div>
   <div id="lightningOverlay"></div>
@@ -520,38 +539,13 @@
             <span style="font-size:11.5px;font-weight:800;color:#0f766e;">左から右へみんなで協力して進む、一方通行サバイバル！</span>
           </div>
           <div class="quick-map" role="img" aria-label="出発して物資を4種類集め、橋ゲートを開き、全員で高台のゴールへ進む">
-            <div class="quick-step"><span class="quick-emoji">🏠</span><strong>① 出発</strong><small>みんなでスタート</small></div>
+            <div class="quick-step"><span class="quick-emoji">🏠</span><strong>① 出発</strong></div>
             <span class="quick-arrow" aria-hidden="true">➜</span>
-            <div class="quick-step"><span class="quick-emoji">🎒</span><strong>② 物資を集める</strong><small>水・食料・救急・袋</small></div>
+            <div class="quick-step"><span class="quick-emoji">🎒</span><strong>② 物資を集める</strong></div>
             <span class="quick-arrow" aria-hidden="true">➜</span>
-            <div class="quick-step"><span class="quick-emoji">🌉</span><strong>③ ロック解除</strong><small>4種類を2人以上で分担</small></div>
+            <div class="quick-step"><span class="quick-emoji">🌉</span><strong>③ 集合地点に集まる</strong></div>
             <span class="quick-arrow" aria-hidden="true">➜</span>
-            <div class="quick-step quick-goal"><span class="quick-emoji">🏁</span><strong>④ 全員ゴール！</strong><small>危険度が限界になる前に</small></div>
-          </div>
-        </div>
-
-        <!-- 役割カード選択（目立つ2択スイッチ・初期OFF） -->
-        <div>
-          <h2 class="sec-title"><span class="sec-num">1</span> ルールモード選択（役割カード）</h2>
-          <div class="grid-2">
-            <button type="button" id="roleOffCard" onclick="setUseRoles(false)" class="role-switch-card">
-              <div style="display:flex;align-items:center;justify-content:space-between;">
-                <span style="font-size:15.5px;font-weight:900;">🌱 お試しモード</span>
-                <span class="pill" style="background:#0284c7;color:#fff;border-color:#0284c7;font-size:11px;">初めての方へ</span>
-              </div>
-              <div style="font-size:12px;color:#475569;margin-top:4px;font-weight:700;">
-                役職なしでルールを覚える入門版。まずは気軽に体験！
-              </div>
-            </button>
-            <button type="button" id="roleOnCard" onclick="setUseRoles(true)" class="role-switch-card selected">
-              <div style="display:flex;align-items:center;justify-content:space-between;">
-                <span style="font-size:15.5px;font-weight:900;">⭐ おすすめ！ 役職チャレンジ</span>
-                
-              </div>
-              <div style="font-size:12px;color:#475569;margin-top:4px;font-weight:700;">
-                6つの個性と切り札で協力！ いつもより手強い脱出に挑もう
-              </div>
-            </button>
+            <div class="quick-step quick-goal"><span class="quick-emoji">🏁</span><strong>④ 全員ゴール！</strong></div>
           </div>
         </div>
 
@@ -559,9 +553,9 @@
           <!-- 左：人数・メンバー -->
           <div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-              <h2 class="sec-title" style="margin:0;"><span class="sec-num">2</span> プレイ人数・メンバー</h2>
+              <h2 class="sec-title" style="margin:0;">プレイ人数・メンバー</h2>
               <div style="display:flex;gap:6px;">
-                <button type="button" onclick="setPlayerCount(2)" id="cnt2" class="btn btn-sky" style="padding:5px 12px;">2人</button>
+                <button type="button" onclick="setPlayerCount(1)" id="cnt1" class="btn btn-sky" style="padding:5px 12px;">1人</button><button type="button" onclick="setPlayerCount(2)" id="cnt2" class="btn btn-sky" style="padding:5px 12px;">2人</button>
                 <button type="button" onclick="setPlayerCount(3)" id="cnt3" class="btn btn-ghost" style="padding:5px 12px;">3人</button>
                 <button type="button" onclick="setPlayerCount(4)" id="cnt4" class="btn btn-ghost" style="padding:5px 12px;">4人</button>
               </div>
@@ -674,7 +668,7 @@
         <div id="mapStageLabel" class="map-stage-label" aria-live="polite">🔎 探索エリア</div>
         <div class="board-stage">
           <div class="board-aspect">
-            <svg id="boardSvg" viewBox="0 0 1140 560"></svg>
+            <svg id="boardSvg" viewBox="0 0 740 1450"></svg>
             <canvas id="fxCanvas"></canvas>
             <div id="floatLayer"></div>
             <div id="hoverPreviewCard" class="hidden"></div>
@@ -837,36 +831,35 @@
     };
 
     const NODE_DEFS = [
-      { id:'S',    x:55,   y:285, zone:'start', name:'まちのスタート', qName:'広場スタート', icon:'🏠', sub:'スタート' },
+      { id:'S',    x:370,   y:80, zone:'start', name:'まちのスタート', qName:'広場スタート', icon:'🏠', sub:'スタート' },
       // 商店街 / せまい路地（4歩でG2、在庫常に1、袋なし）
-      { id:'R1',   x:210,  y:462, zone:'low',   name:'商店街アーケード',     qName:'商店街アーケード', icon:'🏬', sub:'救急+1/水+1', gains:['firstaid','water'], hasStock:true, alwaysOne:true },
-      { id:'R2',   x:410,  y:462, zone:'low',   name:'商店街の薬局',     qName:'商店街の薬局',     icon:'🏥', sub:'救急・袋・食料', gains:['firstaid','bag','food'], hasStock:true, alwaysOne:true },
-      { id:'R3',   x:605,  y:462, zone:'low',   name:'商店街の食料品店',     qName:'商店街の食料品店',     icon:'🛒', sub:'水+1/食+1',   gains:['water','food','bag'],     hasStock:true, alwaysOne:true },
+      { id:'R1',   x:130,  y:270, zone:'low',   name:'商店街アーケード',     qName:'商店街アーケード', icon:'🏬', sub:'救急+1/水+1', gains:['firstaid','water'], hasStock:true, alwaysOne:true },
+      { id:'R2',   x:130,  y:465, zone:'low',   name:'商店街の薬局',     qName:'商店街の薬局',     icon:'🏥', sub:'救急・袋・食料', gains:['firstaid','bag','food'], hasStock:true, alwaysOne:true },
+      { id:'R3',   x:130,  y:660, zone:'low',   name:'商店街の食料品店',     qName:'商店街の食料品店',     icon:'🛒', sub:'水+1/食+1',   gains:['water','food','bag'],     hasStock:true, alwaysOne:true },
       // 住宅通り / 中央通り（6歩でG1）
-      { id:'M1',   x:165,  y:285, zone:'mid',   name:'大通りの交差点',   qName:'大通りの交差点',   icon:'🚦', sub:'食+2',        gains:['food','food'],      hasStock:true },
-      { id:'M2',   x:285,  y:285, zone:'mid',   name:'大通りの診療所',   qName:'大通りの診療所',     icon:'🩹', sub:'水か食料',      gains:['food','water'],         hasStock:true },
-      { id:'M3',   x:410,  y:285, zone:'mid',   name:'冠水した大通り',   qName:'倒壊した大通り',   icon:'⚠️', qIcon:'🧱', sub:'危険+1', dangerPlus:1 },
-      { id:'M4',   x:535,  y:285, zone:'mid',   name:'駅前の給水所',     qName:'駅前の給水所',   icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
-      { id:'M5',   x:660,  y:285, zone:'mid',   name:'大通りの備蓄倉庫',   qName:'大通りの備蓄倉庫',     icon:'🎒', sub:'水か食料',        gains:['water','food'],              hasStock:true },
+      { id:'M1',   x:370,  y:215, zone:'mid',   name:'大通りの交差点',   qName:'大通りの交差点',   icon:'🚦', sub:'食+2',        gains:['food','food'],      hasStock:true },
+      { id:'M2',   x:370,  y:330, zone:'mid',   name:'大通りの診療所',   qName:'大通りの診療所',     icon:'🩹', sub:'水か食料',      gains:['food','water'],         hasStock:true },
+      { id:'M3',   x:370,  y:445, zone:'mid',   name:'冠水した大通り',   qName:'倒壊した大通り',   icon:'⚠️', qIcon:'🧱', sub:'危険+1', dangerPlus:1 },
+      { id:'M4',   x:370,  y:560, zone:'mid',   name:'駅前の給水所',     qName:'駅前の給水所',   icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
+      { id:'M5',   x:370,  y:675, zone:'mid',   name:'大通りの備蓄倉庫',   qName:'大通りの備蓄倉庫',     icon:'🎒', sub:'水か食料',        gains:['water','food'],              hasStock:true },
       // 住宅街 / 広い大通り（8歩でG1、救急なし）
-      { id:'H1',   x:148,  y:92,  zone:'high',  name:'住宅街の入口',   qName:'住宅街の入口',   icon:'🏠', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
-      { id:'H2',   x:236,  y:78,  zone:'high',  name:'住宅街の防災倉庫', qName:'住宅街の防災倉庫',   icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
-      { id:'H3',   x:324,  y:78,  zone:'high',  name:'住宅街の小さな公園',     qName:'住宅街の小さな公園', icon:'🌳', sub:'食料',        gains:['food'],      hasStock:true },
-      { id:'H4',   x:412,  y:78,  zone:'high',  name:'住宅街の給水所', qName:'住宅街の給水所',     icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
-      { id:'H5',   x:500,  y:78,  zone:'high',  name:'住宅街の集会所',     qName:'住宅街の集会所',     icon:'🏘️', sub:'袋+1',        gains:['bag'],              hasStock:true },
-      { id:'H6',   x:588,  y:78,  zone:'high',  name:'住宅街の公民館',   qName:'住宅街の公民館',   icon:'🏡', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
-      { id:'H7',   x:676,  y:106, zone:'high',  name:'住宅街の出口',   qName:'住宅街の出口',     icon:'🏠', sub:'食+2',        gains:['food','food'],      hasStock:true },
+      { id:'H1',   x:610,  y:190,  zone:'high',  name:'住宅街の入口',   qName:'住宅街の入口',   icon:'🏠', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
+      { id:'H2',   x:610,  y:285,  zone:'high',  name:'住宅街の防災倉庫', qName:'住宅街の防災倉庫',   icon:'🎒', sub:'袋+1',        gains:['bag'],              hasStock:true },
+      { id:'H3',   x:610,  y:380,  zone:'high',  name:'住宅街の小さな公園',     qName:'住宅街の小さな公園', icon:'🌳', sub:'食料',        gains:['food'],      hasStock:true },
+      { id:'H4',   x:610,  y:475,  zone:'high',  name:'住宅街の給水所', qName:'住宅街の給水所',     icon:'💧', sub:'水+2',        gains:['water','water'],    hasStock:true },
+      { id:'H5',   x:610,  y:570,  zone:'high',  name:'住宅街の集会所',     qName:'住宅街の集会所',     icon:'🏘️', sub:'袋+1',        gains:['bag'],              hasStock:true },
+      { id:'H6',   x:610,  y:665,  zone:'high',  name:'住宅街の公民館',   qName:'住宅街の公民館',   icon:'🏡', sub:'水+1/食+1',   gains:['water','food'],     hasStock:true },
+      { id:'H7',   x:610,  y:760, zone:'high',  name:'住宅街の出口',   qName:'住宅街の出口',     icon:'🏠', sub:'食+2',        gains:['food','food'],      hasStock:true },
       // ゲート
-      { id:'G1',   x:780,  y:205, zone:'gate',  name:'上の橋',       qName:'北の門',       icon:'🏗️', sub:'安全ゲート',  isGate:true },
-      { id:'G2',   x:780,  y:420, zone:'gate',  name:'下の橋',       qName:'南の門',       icon:'🌉', sub:'危5崩落',     isGate:true, collapsible:true },
+      { id:'G', x:370, y:895, zone:'gate', name:'中央ゲート', qName:'中央ゲート', icon:'🔓', sub:'全員集合＋4種類', isGate:true },
       // 高台エリア（通過マスもすべて発動）
-      { id:'A1',   x:915,  y:390, zone:'cliff', name:'崖くずれ',     qName:'がれき道',     icon:'🪨', sub:'救急1/危+1',  highland:'A1' },
-      { id:'A2',   x:1025, y:352, zone:'cliff', name:'くらやみ坂',   qName:'けむり坂',     icon:'🔦', sub:'袋所持/危+1', highland:'A2' },
-      { id:'B1',   x:882,  y:120, zone:'hill',  name:'きゅうな坂',   qName:'きゅうな坂',   icon:'🪜', sub:'水食1/危+1',  highland:'B1' },
+      { id:'A1',   x:210,  y:1030, zone:'cliff', name:'崖くずれ',     qName:'がれき道',     icon:'🪨', sub:'救急1/危+1',  highland:'A1' },
+      { id:'A2',   x:210, y:1170, zone:'cliff', name:'くらやみ坂',   qName:'けむり坂',     icon:'🔦', sub:'袋所持/危+1', highland:'A2' },
+      { id:'B1',   x:530,  y:1030, zone:'hill',  name:'きゅうな坂',   qName:'きゅうな坂',   icon:'🪜', sub:'水食1/危+1',  highland:'B1' },
       { id:'B2',   x:966,  y:82,  zone:'hill',  name:'物資おきば',   qName:'物資おきば',   icon:'🎁', sub:'好き1(在庫1)',highland:'B2', hasStock:true, alwaysOne:true },
-      { id:'B3',   x:1052, y:126, zone:'hill',  name:'見晴らし台',   qName:'見晴らし台',   icon:'⛰️', sub:'先着1 危-1',  highland:'B3' },
-      { id:'B4',   x:985,  y:202, zone:'hill',  name:'救護所',       qName:'救護所',       icon:'💖', sub:'全員回復',    highland:'B4' },
-      { id:'GOAL', x:1072, y:260, zone:'goal',  name:'高台ひなん所', qName:'高台ひなん所', icon:'🏁', sub:'ゴール！',    isGoal:true }
+      { id:'B3',   x:530, y:1120, zone:'hill',  name:'見晴らし台',   qName:'見晴らし台',   icon:'⛰️', sub:'先着1 危-1',  highland:'B3' },
+      { id:'B4',   x:530,  y:1210, zone:'hill',  name:'救護所',       qName:'救護所',       icon:'💖', sub:'全員回復',    highland:'B4' },
+      { id:'GOAL', x:370, y:1350, zone:'goal',  name:'高台ひなん所', qName:'高台ひなん所', icon:'🏁', sub:'ゴール！',    isGoal:true }
     ];
     const NODES = Object.fromEntries(NODE_DEFS.map(n => [n.id, n]));
     const PRE_GATE_IDS  = new Set(['S','R1','R2','R3','M1','M2','M3','M4','M5','H1','H2','H3','H4','H5','H6','H7']);
@@ -874,12 +867,12 @@
 
     const DIRECTED_EDGES = [
       ['S','R1'],['S','M1'],['S','H1'],
-      ['R1','R2'],['R2','R3'],['R3','G2'],
-      ['M1','M2'],['M2','M3'],['M3','M4'],['M4','M5'],['M5','G1'],
-      ['H1','H2'],['H2','H3'],['H3','H4'],['H4','H5'],['H5','H6'],['H6','H7'],['H7','G1'],
+      ['R1','R2'],['R2','R3'],['R3','G'],
+      ['M1','M2'],['M2','M3'],['M3','M4'],['M4','M5'],['M5','G'],
+      ['H1','H2'],['H2','H3'],['H3','H4'],['H4','H5'],['H5','H6'],['H6','H7'],['H7','G'],
       // Routes are independent until the meeting point.
 
-      ['G2','A1'],['G2','B1'],['G1','A1'],['G1','B1'],
+      ['G','A1'],['G','B1'],
       ['A1','A2'],['A2','GOAL'],
       ['B1','B2'],['B1','B3'],['B2','B3'],['B3','B4'],['B4','GOAL']
     ];
@@ -954,7 +947,8 @@
     // 3. 初期設定画面の制御
     // =========================================================================
     const setup = {
-      count: 2,
+      count: 4,
+      humans: 2,
       scenario: 'rain',
       diff: 'normal',
       useRoles: true,
@@ -968,9 +962,8 @@
 
     function setUseRoles(flag) {
       SFX.click();
-      setup.useRoles = flag;
-      document.getElementById('roleOffCard').classList.toggle('selected', !flag);
-      document.getElementById('roleOnCard').classList.toggle('selected', flag);
+      setup.useRoles = true;
+
       const badge = document.getElementById('roleDiffBadge');
       if (badge) badge.classList.toggle('hidden', !flag);
       document.getElementById('diffEasySub').textContent   = flag ? '危険上限 9 ／ 初期危険 0' : '危険上限 11 ／ 初期危険 0';
@@ -981,15 +974,16 @@
 
     function setPlayerCount(n) {
       SFX.click();
-      setup.count = n;
-      [2,3,4].forEach(c => {
+      setup.count = 4; setup.humans = Math.max(1,Math.min(4,n));
+      [1,2,3,4].forEach(c => {
         const b = document.getElementById(`cnt${c}`);
-        b.className = c === n ? 'btn btn-sky' : 'btn btn-ghost';
+        b.className = c === setup.humans ? 'btn btn-sky' : 'btn btn-ghost';
         b.style.padding = '5px 12px';
       });
       document.getElementById('setupStockHint').textContent = n === 2
         ? '※ 2人プレイ：物資マスの在庫は1個（●）になります'
         : '※ 3〜4人プレイ：通常マス在庫2個（●●）、川沿い特急(R1〜R3)とB2は常に1個（●）';
+      document.getElementById('setupStockHint').textContent = '4人チーム固定：人間 '+setup.humans+'人 ／ CPU '+(4-setup.humans)+'人';
       renderSetupPlayers();
     }
 
@@ -1019,8 +1013,9 @@
     function renderSetupPlayers() {
       const box = document.getElementById('setupPlayersList');
       box.innerHTML = '';
-      for (let i = 0; i < setup.count; i++) {
+      for (let i = 0; i < 4; i++) {
         const p = setup.players[i];
+        p.ai = i >= setup.humans;
         const col = COLORS[i];
         const roleOpts = ROLE_KEYS.map(rk => `<option value="${rk}" ${p.role === rk ? 'selected' : ''}>${ROLES[rk].icon} ${ROLES[rk].name}</option>`).join('');
         box.innerHTML += `
@@ -1057,7 +1052,7 @@
           <ul style="margin:6px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px;">
             <li><b>🌊 川沿い特急（4歩→下の橋）：</b>最速＆🩹救急あり（🎒袋なし）。危険3〜かん水、危険5〜下の橋が崩落！危険3以下で最初に下の橋に着くと<b>危険-1＆食料+1</b>！</li>
             <li><b>🏘️ 住宅通り（6歩→上の橋）：</b>バランス型。途中M3に危険+1マスあり。</li>
-            <li><b>🏪 商店街（8歩→上の橋）：</b>安全＆🎒袋・水・食料が豊富（🩹救急なし）。</li>
+            <li><b>商店街（8歩→上の橋）：</b>安全＆🎒袋・水・食料が豊富（🩹救急なし）。</li>
           </ul>
         `
       },
@@ -1190,7 +1185,7 @@
       SFX.init();
       const sc = setup.scenario;
       const diff = setup.diff;
-      const count = setup.count;
+      const count = 4;
 
       let maxDanger = 9, initDanger = 0;
       if (diff === 'easy') { maxDanger = setup.useRoles ? 9 : 11; initDanger = 0; }
@@ -1220,7 +1215,8 @@
         players.push({
           id: i,
           name: (setup.players[i].name || `プレイヤー${i+1}`).trim(),
-          ai: false,
+          ai: i >= setup.humans,
+          cpuOrder: i===0?'shop':i===1?'road':i===2?'housing':'gate',
           riskySearchUsed: false,
           nurseRecoveryUsed: false,
           cookBonusUsed: false,
@@ -1256,7 +1252,7 @@
         maxDanger,
         supply, stock, players, deck, discard: [],
         fires,
-        gateOpened: false,
+        clockMin:0, timeMode:true, gateOpened: false, stage:'explore', stageRound:1, exploreLimit:8, escapeLimit:3, exploreDangerAtUnlock:null,
         g2BonusUsed: false,
         g2Collapsed: false,
         g2TempRepaired: false,
@@ -1453,22 +1449,22 @@
     function handLimit(p) { return (hasBag(p) ? 8 : 5) + (p.role === 'engineer' ? 2 : 0); }
     function maxPasses(p) { return p.role === 'engineer' ? 2 : 1; }
     function nodeName(id) { return G && G.scenario === 'quake' ? (NODES[id].qName || NODES[id].name) : NODES[id].name; }
-    function isFlooded(id) { return G && G.scenario !== 'quake' && G.danger >= 3 && NODES[id].zone === 'low'; }
+    function isFlooded(id) { if(!G || G.stage!=='explore' || id==='G') return false; const t=G.clockMin||0; return t>=50 || (t>=20 && NODES[id].zone==='low') || (t>=30 && NODES[id].zone==='mid'); }
     function isOnFire(id) { return G && G.scenario === 'quake' && G.fires.has(id); }
 
-    const DEPOTS = {H1:'🏘️ 住宅街配送所',M1:'🚚 大通り配送所',R2:'🛍️ 商店街配送所'};
-    function isMeetingNode(id) { return id==='G1'||id==='G2'; }
-    function canDeliver(p) { return G && G.phase==='TURN' && !!DEPOTS[p.pos] && p.hand.length>0; }
+    const DEPOTS = {}; // 配送地点なし
+    function isMeetingNode(id) { return id==='G'; }
+    function canDeliver(p) { return false; }
     function canRepeatSupply(p) { return G && G.phase==='TURN' && NODES[p.pos].hasStock && G.stock[p.pos]>0; }
     function getOutNeighbors(id) {
       return DIRECTED_EDGES
-        .filter(([a, b]) => a === id && !((G.g2Collapsed && !G.g2TempRepaired) && b === 'G2'))
+        .filter(([a, b]) => a === id && !((G.g2Collapsed && !G.g2TempRepaired) && b === 'G'))
         .map(([, b]) => b);
     }
     function getAdjacent(id) {
       const res = [];
       DIRECTED_EDGES.forEach(([a, b]) => {
-        if ((G.g2Collapsed && !G.g2TempRepaired) && (a === 'G2' || b === 'G2')) return;
+        if ((G.g2Collapsed && !G.g2TempRepaired) && (a === 'G' || b === 'G')) return;
         if (a === id) res.push(b);
         else if (b === id) res.push(a);
       });
@@ -1558,14 +1554,27 @@
     }
     function checkGateOpen() {
       if (G.gateOpened) return true;
-      if (getMissingGateItems().length === 0 && hasCooperativeGatePair()) {
-        G.gateOpened = true;
+      if (G.players.every(p=>p.pos==='G')) {
+        G.gateOpened = true; G.exploreDangerAtUnlock=G.danger; G.stage='escape'; G.stageRound=1; G.escapeTransitionPending=true; G.danger=Math.min(1,(G.timeMode?(G.clockMin<15?0:G.clockMin<30?1:2):(G.stageRound<=3?0:G.stageRound<=5?1:2))+(G.exploreDangerAtUnlock<3?0:G.exploreDangerAtUnlock<6?1:2)); G.maxDanger=4;
         SFX.gateOpen();
         spawnGateBurst();
         showUnlockScene();
-        addLog('🤝 2人以上が救急セットと持ち出し袋を分担！ゲートのロック解除！', 'good');
+        addLog('🤝 全員が中央ゲートに集合！ゲート解除！', 'good');
         return true;
       }
+      return false;
+    }
+
+    // Two guaranteed team-wide preparedness checks, once each during escape.
+    async function applyEscapePreparedness(item) {
+      if (G.stage!=='escape') return false;
+      if (!G.escapeChecks) G.escapeChecks={};
+      if (G.escapeChecks[item]) return false;
+      G.escapeChecks[item]=true;
+      const available=G.players.some(p=>p.hand.includes(item));
+      const label=item==='firstaid'?'救急セット':'持ち出し袋';
+      addLog('⚠️ 脱出イベント：'+label+(available?'を活用して対応！':'がなく危険度+2！'),available?'good':'bad');
+      if (!available) return await changeDanger(1,label+'不足');
       return false;
     }
 
@@ -1579,9 +1588,12 @@
     // 9. コア操作（入手・消費・危険度・手札上限）
     // =========================================================================
     async function gainItem(p, item, silent = false) {
+      if (G.stage==='escape') { addLog('🚫 脱出中は物資を入手できません','warn'); return false; }
       if (G.supply[item] <= 0) return false;
+      if(G.stage==='explore' && NODES[p.pos]?.zone==='high' && Math.random()<0.40){addLog('🏘️ 住宅街：物資が見つからなかった（探索時間＋3分）','warn');p.timeExtra=(p.timeExtra||0)+3;renderAll();return false;}
       G.supply[item]--;
       p.hand.push(item);
+      if(G.stage==='explore'){ p.timeExtra=(p.timeExtra||0)+3; addLog('🔎 物資探索：行動時間＋3分','warn'); }
       if (!silent) { SFX.gain(); spawnFloat(p.pos, `+${ITEMS[item].icon}${ITEMS[item].name}`, '#a7f3d0'); }
       checkGateOpen();
       renderAll();
@@ -1630,7 +1642,8 @@
     async function changeDanger(delta, reason = '') {
       if (delta === 0) return false;
       const prev = G.danger;
-      G.danger = Math.max(0, Math.min(G.maxDanger, G.danger + delta));
+      G.danger = Math.max(0, Math.min(G.stage==='explore'?99:G.maxDanger, G.danger + delta));
+      if(G.stage==='explore' && delta>0 && G.danger>=3 && G.danger<6){const p=G.players[G.turnIdx];if(p)p.timeExtra=(p.timeExtra||0)+2;}
       if (delta > 0) {
         addLog(`⚠️ 危険度 +${delta}${reason ? `（${reason}）` : ''} → ${G.danger}/${G.maxDanger}`, 'danger');
         SFX.warn();
@@ -1645,24 +1658,8 @@
         addLog('🌊 川沿い(R1〜R3)がかん水！袋なし停車で危険+1＆ヘトヘト！', 'danger');
       }
 
-      if (!G.g2Collapsed && G.danger >= 5) {
-        G.g2Collapsed = true;
-        SFX.collapse();
-        triggerRedFlash();
-        showCutin(`💥 危険度5到達：${nodeName('G2')}が崩落！通行不可！`, '#b91c1c');
-        addLog(`💥 ${nodeName('G2')}が崩落！通行不可になった！`, 'danger');
-        G.players.forEach(pl => {
-          if (pl.pos === 'G2') {
-            pl.pos = 'R3';
-            pl.exhausted = true;
-            spawnFloat('R3', '💥崩落・押し戻し！', '#fca5a5');
-            addLog(`💫 ${pl.name}は崩落で「${nodeName('R3')}」へ強制押し戻し＋ヘトヘト！`, 'danger');
-          }
-        });
-      }
-
       renderAll();
-      if (G.danger >= G.maxDanger) {
+      if (G.stage==='escape' && G.danger >= G.maxDanger) {
         G.phase = 'GAME_OVER';
         await delay(500);
         finishGame(false, reason || '危険度が上限に達しました');
@@ -1678,18 +1675,28 @@
     // =========================================================================
     async function beginPlayerTurn() {
       if (!G || G.phase === 'GAME_OVER') return;
-      if (G.players.every(p => p.pos === 'GOAL')) {
+      if (G.stage === 'escape' && G.players.every(p => p.pos === 'GOAL')) {
         G.phase = 'GAME_OVER';
         finishGame(true);
         return;
       }
+      if(G.stage==='explore' && G.timeMode){
+        const waiting=G.players.filter(p=>p.pos!=='G'); const next=Math.min(...(waiting.length?waiting:G.players).map(p=>p.nextAt??0));
+        G.clockMin=Math.max(G.clockMin||0,next);
+        if(G.clockMin>=50){G.phase='GAME_OVER';finishGame(false,'🌊 14:50 探索マップ全域が水没');return;}
+        const available=G.players.filter(p=>p.pos!=='G' && (p.nextAt||0)<=G.clockMin);
+        const pNext=available.find(p=>p.id>=G.turnIdx)||available[0];
+        if(!pNext)return;
+        G.turnIdx=pNext.id;
+        if(isFlooded(pNext.pos)){G.phase='GAME_OVER';finishGame(false,'🌊 浸水したルートから退避できなかった');return;}
+      }else
       if (G.actedIds.size >= G.players.length) {
         G.phase = 'BUSY';
         renderAll();
         await runMealAndDisaster();
         return;
       }
-      if (G.actedIds.has(G.turnIdx)) {
+      if (!(G.stage==='explore' && G.timeMode) && G.actedIds.has(G.turnIdx)) {
         const nextP = G.players.find(pl => !G.actedIds.has(pl.id));
         if (!nextP) {
           G.phase = 'BUSY';
@@ -1706,16 +1713,17 @@
       p.sprintVal = 1;
       G.phase = 'TURN';
       G.moveCtx = null;
+      if(p.ai) setTimeout(()=>cpuTurn(p.id),250);
       G.hoverDest = null;
 
-      if (p.pos === 'GOAL' && p.goalSkillUsed) {
+      if (p.pos === 'GOAL') {
         G.actedIds.add(p.id);
         beginPlayerTurn();
         return;
       }
 
       // 封鎖中ゲートで手番を迎えた場合の足止め判定
-      if (!G.gateOpened && NODES[p.pos].isGate) {
+      if (!G.gateOpened && NODES[p.pos].isGate && !G.timeMode) {
         G.stats.stallCount++;
         SFX.warn();
         spawnFloat(p.pos, '⛔ 足止め！危険+1', '#fca5a5');
@@ -1744,10 +1752,62 @@
       G.turnIdx = pid;
       beginPlayerTurn();
     }
+
+    function renderCpuOrders(){
+      const el=document.getElementById('cpuOrdersPanel'); if(!el)return;
+      if(!G||G.phase==='GAME_OVER'||!G.players.some(p=>p.ai)){el.style.display='none';return;}
+      el.style.display='block';
+      if(el.dataset.cpuIds===G.players.filter(p=>p.ai).map(p=>p.id).join(',') && el.querySelector('select'))return;
+      el.dataset.cpuIds=G.players.filter(p=>p.ai).map(p=>p.id).join(',');
+      el.innerHTML='<b>🤖 CPUへの指示（継続）</b>'+G.players.filter(p=>p.ai).map(p=>'<div style="margin-top:6px">'+p.name+' <select aria-label="CPU指示" onchange="setCpuOrder('+p.id+',this.value)" style="color:#142b39">'+[['shop','商店街で物資収集'],['road','大通りを進む'],['housing','住宅街を進む'],['gate','ゲートへ集合']].map(([v,t])=>'<option value="'+v+'" '+((p.cpuOrder||'safe')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div>').join('');
+    }
+    // Preserve select DOM and focus while the user is choosing an order.
+    setInterval(()=>{ if(!G)return; const el=document.getElementById("cpuOrdersPanel"); if(el && el.style.display==="none")renderCpuOrders(); },1500);
+    function setCpuOrder(id,order){
+      if(!G)return;
+      const p=G.players[id]; if(!p||!p.ai)return;
+      p.cpuOrder=order;
+      addLog('🤖 '+p.name+'：'+({shop:'商店街',road:'大通り',housing:'住宅街',gate:'ゲート集合'}[order]||order));
+      // Do not rebuild the select while it is being operated.
+    }
+    async function cpuTurn(id){
+      if(!G||G.phase!=='TURN'||G.turnIdx!==id)return;
+      const p=G.players[id];if(!p||!p.ai)return;
+      if(p.exhausted||p.pos==='GOAL'||(G.stage==='explore'&&p.pos==='G')){endPlayerTurn();return;}
+      const choice=p.cpuOrder||'gate';
+      const route=choice==='shop'?'R':choice==='housing'?'H':'M';
+      const current=p.pos;
+      if(G.stage==='explore' && current==='S')p.cpuRoute=route;
+      if(G.stage==='explore' && current!=='S'&&current!=='G')p.cpuRoute=current[0];
+      rollDice();
+      if(G.phase!=='CHOOSE_MOVE'||!G.moveCtx){if(G.phase==='TURN')endPlayerTurn();return;}
+      const destinations=[...G.moveCtx.paths.keys()];
+      const desired=G.stage==='escape'?'GOAL':'G';
+      const rank=id=>id===desired?1000:id==='S'?-100:(id[0]===(p.cpuRoute||route)?200:0)+(parseInt(id.slice(1))||0);
+      destinations.sort((a,b)=>rank(b)-rank(a));
+      if(!destinations.length){G.phase='TURN';G.moveCtx=null;endPlayerTurn();return;}
+      await executeMove(destinations[0]);
+    }
+    // CPU event decisions are handled by the human player.
     function endPlayerTurn() {
       if (!G || G.phase === 'GAME_OVER') return;
-      G.actedIds.add(G.turnIdx);
-      G.turnIdx = (G.turnIdx + 1) % G.count;
+      if (G.stage === 'escape' && G.players.every(p => p.pos === 'GOAL')) { finishGame(true); return; }
+      if(G.stage==='explore' && G.timeMode){
+        const p=G.players[G.turnIdx];
+        const zone=NODES[p.pos]?.zone;
+        const base=p.pos==='G'?0:(zone==='low'?5:zone==='high'?1:3);
+        const riskDelay=G.danger>=6?2:0;
+        const cost=p.pos==='G'?0:Math.max(1,base+(p.timeExtra||0)+riskDelay);
+        p.nextAt=(G.clockMin||0)+cost;
+        p.timeExtra=0;
+        G.turnIdx=(G.turnIdx+1)%G.count;
+        if(p.pos!=='G' && (p.nextAt>=50 || (zone==='low' && p.nextAt>=20) || (zone==='mid' && p.nextAt>=30))){
+          G.clockMin=p.nextAt;G.phase='GAME_OVER';finishGame(false,'🌊 行動中にルートが水没した');return;
+        }
+      }else{
+        G.actedIds.add(G.turnIdx);
+        G.turnIdx = (G.turnIdx + 1) % G.count;
+      }
       G.phase = 'BUSY';
       renderAll();
       setTimeout(() => { if (G && G.phase !== 'GAME_OVER') beginPlayerTurn(); }, 160);
@@ -1759,7 +1819,7 @@
       return showModal(`<h3>${title}</h3><div class="grid-2">${avail.map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${k}')">${ITEMS[k].icon} ${ITEMS[k].name}</button>`).join('')}</div>${allowRisk && !p.riskySearchUsed && G.danger < G.maxDanger-1 ? '<p><button class="btn btn-amber" onclick="window._res(\'double\')">⚡ 欲張り探索：2枚入手・危険度+1（各自1回）</button></p>' : ''}<p><button class="btn btn-ghost" onclick="window._res(null)">キャンセル</button></p>`);
     }
     const RESCUE_INCIDENTS = {
-      H3: {item:'firstaid', title:'🚑 住宅街で負傷者を発見', text:'救急セットが必要です。仲間から配送してもらうか、危険を承知で先へ進みます。'}
+      H3: {item:'firstaid', title:'🚑 住宅街で負傷者を発見', text:'救急セットが必要です。救急セットがない場合は危険を承知で先へ進みます。'}
     };
     function unresolvedIncident(p) { return p.rescuePending && !p.rescueResolved?.has(p.rescuePending) ? RESCUE_INCIDENTS[p.rescuePending] : null; }
     async function resolveRescueIncident(method) {
@@ -1771,7 +1831,7 @@
         consumeItem(p,incident.item);
         if(p.rescuePendingDelivered && (G.rescueDeliveryRewards||0)<2) {
           G.rescueDeliveryRewards=(G.rescueDeliveryRewards||0)+1;
-          if(await changeDanger(-1,'配送された物資で救助'))return;
+          if(await changeDanger(-1,'物資を使って救助'))return;
         }
         addLog(`🚑 ${p.name}が救急セットで救助成功`,'good');
       } else if(method==='risk') {
@@ -1904,16 +1964,11 @@
       G.moveCtx={roll,dashItem:null,sprintVal:1,paths:new Map()}; G.phase='CHOOSE_MOVE';
       refreshMoveCtx();
     }
-    function toggleDeliveryBoost() {
-      if(!G||G.phase!=='CHOOSE_MOVE'||!G.moveCtx)return;
-      const p=G.players[G.turnIdx];if(!G.gateOpened||!(G.deliveryCount>0)||p.deliveryBoostUsed)return;
-      G.moveCtx.deliveryBoost=!G.moveCtx.deliveryBoost;refreshMoveCtx();
-    }
     function refreshMoveCtx() {
       if (!G || G.phase!=='CHOOSE_MOVE' || !G.moveCtx) return;
       const p=G.players[G.turnIdx],m=G.moveCtx;
       const bonus=m.dashItem?(p.role==='scout' && p.scoutPassiveRound!==G.round?2:1):0;
-      m.steps=moveSteps(p,m.roll,bonus+(p.sprintActive?p.sprintVal:0)+(m.deliveryBoost?1:0));
+      m.steps=moveSteps(p,m.roll,bonus+(p.sprintActive?p.sprintVal:0)+0);
       m.paths=computeReachablePaths(p,m.steps);
       renderAll();
     }
@@ -1930,23 +1985,23 @@
       if (!path) return;
       G.phase='BUSY';
       if(m.dashItem) { consumeItem(p,m.dashItem); if(p.role==='scout' && p.scoutPassiveRound!==G.round) p.scoutPassiveRound=G.round; G.stats.dashes++; SFX.dash(); }
-      if(m.deliveryBoost)p.deliveryBoostUsed=true;
+      
       p.cheerBoost=0; p.sprintActive=false;
       const preGateMove = PRE_GATE_IDS.has(path[0]);
       let shopHazardApplied=false;
       for(const id of path.slice(1)) {
         if (G.phase==='GAME_OVER') return;
-        p.pos=id; SFX.step(); pulseNode(id); renderAll();
+        p.pos=id; if(id==='G') checkGateOpen(); SFX.step(); pulseNode(id); renderAll();
         // Boundary events: check every traversed edge, regardless of die, destination or scenario.
         const previousId = path[path.indexOf(id)-1];
         const crossed = `${previousId}>${id}`;
         if(!p.crossedEventLines)p.crossedEventLines=new Set();
         const EVENT_LINES = {
-          'H2>H3':'rescue',
+          
           'M1>M2':'road', 'M2>M3':'road', 'M3>M4':'road',
-          'R2>R3':'shop'
+          
         };
-        const lineEvent = EVENT_LINES[crossed];
+        const lineEvent = G.stage==='explore' ? EVENT_LINES[crossed] : null;
         if(preGateMove && lineEvent && !p.crossedEventLines.has(crossed)) {
           p.crossedEventLines.add(crossed);
           if(lineEvent==='rescue' && !p.rescueResolved?.has('H3')) {
@@ -1957,21 +2012,13 @@
           if(lineEvent==='road') {
             const roadIndex={'M1>M2':1,'M2>M3':2,'M3>M4':3}[crossed];
             const title=['','🚑 負傷者の救助','🚧 道路の障害物','📦 物資輸送の支援'][roadIndex];
-            const reward=['','好きな物資1枚','危険度-1','仲間に物資を1枚配送'][roadIndex];
+            const reward=['','好きな物資1枚','危険度-1','通行を確保'][roadIndex];
             const choice=await showModal(`<h3>${title}</h3><p>対応するとここで移動終了。先を急ぐと危険度+1。</p><button class="btn btn-emerald" onclick="window._res('help')">🤝 対応する：${reward}</button><button class="btn btn-rose" onclick="window._res('rush')">⚠️ 急ぐ：危険度+1</button>`);
             if(choice!=='rush'){
               if(roadIndex===1){
                 const options=ITEM_KEYS.filter(k=>G.supply[k]>0);
                 if(options.length){const chosen=await showModal(`<h3>🎁 救助のお礼</h3><div class="grid-2">${options.map(k=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${k}')">${ITEMS[k].icon} ${ITEMS[k].name}</button>`).join('')}</div>`);if(options.includes(chosen))await gainItem(p,chosen);}
               } else if(roadIndex===2){if(await changeDanger(-1,'大通りの障害物撤去'))return;}
-              else if(roadIndex===3){
-                const targets=G.players.filter(q=>q.id!==p.id);
-                if(targets.length&&p.hand.length){
-                  const opts=targets.flatMap(q=>[...new Set(p.hand)].map(k=>({q,k})));
-                  const sent=await showModal(`<h3>📦 物資輸送の支援</h3>${opts.map(({q,k})=>`<button class="btn item-chip item-choice ${ITEMS[k].cls}" onclick="window._res('${q.id}:${k}')">${esc(q.name)}へ ${ITEMS[k].icon}${ITEMS[k].name}</button>`).join('')}<button class="btn btn-ghost" onclick="window._res(null)">送らず終了</button>`);
-                  if(sent){const [qid,k]=sent.split(':'),q=G.players[Number(qid)];if(q&&q!==p&&p.hand.includes(k)){p.hand.splice(p.hand.indexOf(k),1);q.hand.push(k);G.stats.passes++;G.deliveryCount=(G.deliveryCount||0)+1;checkGateOpen();await enforceHandLimit(q);}}
-                }
-              }
               G.moveCtx=null;G.phase='TURN';endPlayerTurn();return;
             }
             if(await changeDanger(1,'大通りの強行突破'))return;
@@ -1997,13 +2044,12 @@
           if(await changeDanger(1,'商店街の激しい浸水')) return;
         }
         if(n.dangerPlus && await changeDanger(n.dangerPlus,nodeName(id))) return;
-        if(n.isGate && id==='G2' && !G.g2BonusUsed && G.danger<=3) { G.g2BonusUsed=true; await changeDanger(-1,'下の橋先着'); await gainItem(p,'food'); }
-        if(n.highland==='A1') { if(!consumeItem(p,'firstaid') && await changeDanger(1,'崖くずれ')) return; }
-        if(n.highland==='A2' && !hasBag(p) && await changeDanger(1,'暗い坂')) return;
+        if(n.highland==='A1' || n.highland==='B1') { if(await applyEscapePreparedness('firstaid')) return; }
+        if(n.highland==='A2' || n.highland==='B3') { if(await applyEscapePreparedness('bag')) return; }
         if(n.highland==='B1' && !consumeItem(p,'water') && !consumeItem(p,'food') && await changeDanger(1,'急な坂')) return;
         if(n.highland==='B3' && !G.b3Used) { G.b3Used=true; await changeDanger(-1,'見晴らし台'); }
         if(n.highland==='B4') G.players.forEach(q=>q.exhausted=false);
-        if(n.hasStock && G.stock[id]>0) {
+        if(G.stage!=='escape' && n.hasStock && G.stock[id]>0) {
           const options=n.gains||ITEM_KEYS;
           const avail=[...new Set(options)].filter(k=>G.supply[k]>0);
           if(avail.length) {
@@ -2059,12 +2105,11 @@
         await applyDisasterEffect(eff.eff);
       }
       if(G.phase==='GAME_OVER') return;
-      // The clock advances even when disaster cards do not increase danger.
-      if (!G.gateOpened && (G.round === 5 || G.round >= 6)) {
-        addLog(`⏳ 探索期限！ゲート未開通のため危険度+1`, 'danger');
-        showCutin('⏳ 探索期限！危険度+1', '#b45309');
-        if (await changeDanger(1, '探索期限')) return;
-      }
+      if(G.stage==='explore' && !G.timeMode && G.stageRound>=G.exploreLimit) { G.phase='GAME_OVER'; finishGame(false,'🌊 第8ラウンド終了：探索マップ全域が水没。ゲートに全員集合できませんでした'); return; }
+      if(G.stage==='escape' && G.players.every(p=>p.pos==='GOAL')) { finishGame(true); return; }
+      if(G.stage==='escape' && G.stageRound>=G.escapeLimit && !G.players.every(p=>p.pos==='GOAL')) { G.phase='GAME_OVER'; finishGame(false,'脱出期限：3ラウンド以内に全員が避難できませんでした'); return; }
+      if (G.escapeTransitionPending) G.escapeTransitionPending=false;
+      else G.stageRound++;
       G.round++; G.actedIds.clear(); G.roundMod=G.nextMod; G.nextMod=freshMod(); G.g2TempRepaired=false;
       G.turnIdx=0; G.phase='BUSY'; renderAll(); await delay(200); beginPlayerTurn();
     }
@@ -2093,18 +2138,23 @@
       renderAll();
     }
     function renderAll() {
+      let badge=document.getElementById('exploreTimeBadge');
+      if(!badge){badge=document.createElement('div');badge.id='exploreTimeBadge';badge.style.cssText='background:#102d40;color:white;padding:10px 14px;border-radius:12px;font-weight:800;margin-top:10px';const header=document.querySelector('.hud-header');if(header)header.appendChild(badge);}
+      if(badge){badge.style.display=G&&G.stage==='explore'?'block':'none';if(G&&G.stage==='explore'){const t=G.clockMin||0;badge.innerHTML=`<div class="clock-row"><div class="timer-ring" style="--progress:${Math.max(0,Math.min(100,(50-t)*2))}%;--timer-color:${t>=40?'#f87171':t>=25?'#fbbf24':'#67e8f9'}"><span>${Math.max(0,50-t)}</span><small>分</small></div><div class="timer-info"><div class="timer-label">探索終了まで</div><strong>残り ${Math.max(0,50-t)} 分</strong><div class="clock-details"><div>商店街の浸水まで <b>${Math.max(0,20-t)} 分</b></div><div>大通りの浸水まで <b>${Math.max(0,30-t)} 分</b></div><div>探索マップ全域水没まで <b>${Math.max(0,50-t)} 分</b></div></div></div></div>`;}}
+
       if(!G) return;
       renderHUD(); renderBoard(); renderPlayers(); renderConsole(); renderLogs();
       for(const k of ITEM_KEYS) { const el=$('sup'+k[0].toUpperCase()+k.slice(1)); if(el) el.textContent=`${ITEMS[k].icon}${ITEMS[k].name} ${G.supply[k]}`; }
     }
     function renderHUD() {
       $('hudScenario').textContent=SCENARIOS[G.scenario].icon+' '+SCENARIOS[G.scenario].name;
-      $('hudRound').textContent=`第${G.round}ラウンド`;
+      $('hudRound').textContent=G.stage==='explore'?`🕒 ${14+Math.floor((G.clockMin||0)/60)}:${String((G.clockMin||0)%60).padStart(2,'0')} ／ 残り${Math.max(0,50-(G.clockMin||0))}分`:`脱出 ${G.stageRound}/3R`;
       $('hudWave').textContent=`災害 第${G.round<=2?1:G.round<=5?2:3}段階`;
-      $('hudGateBadge').textContent=G.gateOpened?'🔓 ロック解除済み':!hasCooperativeGatePair()?'🤝 救急と袋を別々の仲間が持とう':G.round<=3?`⏳ 探索期限 R3終了｜あと${4-G.round}R`:'⏳ R5から危険増加・R6以降毎R+1';
+      $('hudGateBadge').textContent=G.gateOpened?'🔓 脱出フェーズ':`🔒 全員が中央ゲートへ集合｜残り50分以内`;
       const missing=getMissingGateItems();
-      $('hudNav').textContent=G.phase==='GAME_OVER'?'ゲーム終了':`🎯 ${G.players[G.turnIdx].name}の番 ｜ 不足：${missing.length?missing.map(k=>ITEMS[k].icon).join(' '):'なし'}`;
-      $('hudMoodPill').textContent=`⚠️ 危険 ${G.danger}/${G.maxDanger}`;
+      $('hudNav').textContent=G.phase==='GAME_OVER'?'ゲーム終了':`🎯 ${G.players[G.turnIdx].name}の番 ｜ ${G.stage==='explore'?'ゲートへ全員集合':'全員で避難所へ'}`;
+      $('hudMoodPill').textContent=G.stage==='explore'?`⚠️ 避難リスク ${G.danger}｜${G.danger>=6?'移動＋2分':G.danger>=3?'イベント対応＋2分':'通常'}`:`⚠️ 危険 ${G.danger}/${G.maxDanger}`;
+      $('hudGauge').style.display=G.stage==='explore'?'none':'';
       $('hudGauge').style.gridTemplateColumns=`repeat(${G.maxDanger},minmax(0,1fr))`;
       $('hudGauge').innerHTML=Array.from({length:G.maxDanger},(_,i)=>`<span class="gauge-cell" style="${i<G.danger?'background:#ef4444;color:white':''}">${i+1}</span>`).join('');
       $('hudMods').textContent=[G.roundMod.plus1?`+${G.roundMod.plus1}歩`:'',G.roundMod.minus1?`-${G.roundMod.minus1}歩`:'',G.roundMod.noFirstAid?'停電':''].filter(Boolean).join(' ');
@@ -2118,61 +2168,55 @@
       const svg=$('boardSvg');
       // Show the exploration region enlarged. Reveal the full map after the gate opens.
       const exploring = !G.gateOpened;
-      svg.setAttribute('viewBox', exploring ? '0 0 850 560' : '0 0 1140 560');
+      svg.setAttribute('viewBox', exploring ? '0 0 740 950' : '0 0 740 1450');
       const mapLabel = $('mapStageLabel');
       if (mapLabel) mapLabel.textContent = exploring ? '🔎 探索エリア｜ゲートの先はロック解除後に表示' : '🏁 ロック解除！全体マップ';
       const active=G.phase==='CHOOSE_MOVE' && G.moveCtx;
       const reachable=active?G.moveCtx.paths:new Map();
       const severity = Math.min(1, G.danger / Math.max(1,G.maxDanger));
       const wet = G.scenario !== 'quake';
-      const floodLevel = wet && G.danger >= 3 ? Math.min(485, 535 - (G.danger-2)*14) : 570;
-      const floodHeight = Math.max(0, 560-floodLevel);
-      const floodFx = wet ? `<g pointer-events="none">
-        <rect class="fx-water" x="70" y="${floodLevel}" width="720" height="${floodHeight}" rx="14" fill="#0284c7" opacity=".38"/>
-        ${G.danger>=3 ? `<path class="fx-water" d="M90 ${floodLevel+4} Q210 ${floodLevel-4} 330 ${floodLevel+4} T570 ${floodLevel+4} T790 ${floodLevel+4}" stroke="#bae6fd" stroke-width="5" fill="none" opacity=".8"/>` : ''}
+      const floodWidth = exploring ? (G.clockMin>=50?740:G.clockMin>=30?480:G.clockMin>=20?265:0) : 0;
+      const floodHeight = 960;
+      const floodFx = wet && exploring ? `<g pointer-events="none">
+        <rect class="fx-water" x="0" y="0" width="${floodWidth}" height="${floodHeight}" rx="14" fill="#0284c7" opacity=".38"/>
+        ${false ? `<path class="fx-water" d="M0 0" stroke="#bae6fd" stroke-width="5" fill="none" opacity=".8"/>` : ''}
         ${Array.from({length:Math.min(19,4+G.danger*2)},(_,i)=>`<path class="fx-rain" d="M${100+i*36} ${70+(i*73)%420} l-11 24" stroke="#38bdf8" stroke-width="3" opacity="${.18+severity*.4}"/>`).join('')}
         ${G.scenario==='typhoon' ? Array.from({length:5},(_,i)=>`<path class="fx-wind" d="M${80+i*135} ${150+i*66} q65 -18 110 0" fill="none" stroke="#93c5fd" stroke-width="${2+severity*3}" opacity=".55"/>`).join('') : ''}
       </g>` : '';
-      const quakeFx = !wet ? `<g pointer-events="none">
+      const quakeFx = !wet && exploring ? `<g pointer-events="none">
         ${G.danger>=2 ? `<path class="fx-crack" d="M230 270 l40 -20 22 24 35 -17 18 28 38 -10 M490 438 l30 -19 20 14 31 -22 38 14" fill="none" stroke="#78350f" stroke-width="${2+severity*5}" opacity=".7"/>` : ''}
         ${[...G.fires].filter(id=>NODES[id]).map(id=>{const n=NODES[id];return `<g class="fx-smoke"><circle cx="${n.x+12}" cy="${n.y-43}" r="16" fill="#64748b" opacity=".48"/><circle cx="${n.x-4}" cy="${n.y-58}" r="12" fill="#475569" opacity=".35"/><text x="${n.x+19}" y="${n.y-12}" font-size="25">🔥</text></g>`}).join('')}
       </g>` : '';
-      const edges=DIRECTED_EDGES.map(([a,b])=>{
-        const n=NODES[a],m=NODES[b],closed=(a==='G2'||b==='G2')&&G.g2Collapsed&&!G.g2TempRepaired;
+      const edges=DIRECTED_EDGES.filter(([a,b])=> exploring ? (NODES[a].y<=940 && NODES[b].y<=940) : (NODES[a].y>940 || NODES[b].y>940)).map(([a,b])=>{
+        const n=NODES[a],m=NODES[b],closed=(a==='G'||b==='G')&&G.g2Collapsed&&!G.g2TempRepaired;
         return `<line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}" stroke="${closed?'#dc2626':'var(--map-edge)'}" stroke-width="${closed?5:3}" stroke-dasharray="${closed?'8 6':'none'}" opacity=".8"/>`;
       }).join('');
-      const eventMarkers=[['H2','H3','🚑'],['M1','M2','🚨'],['M2','M3','🚨'],['M3','M4','🚨'],['R2','R3','🛍️']].map(([a,b,icon])=>{
-        const x=(NODES[a].x+NODES[b].x)/2,y=(NODES[a].y+NODES[b].y)/2;
-        return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="16" fill="#fef3c7" stroke="#dc2626" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="19">${icon}</text></g>`;
-      }).join('');
-      const nodes=NODE_DEFS.map(n=>{
+      const eventMarkers='';
+      const nodes=NODE_DEFS.filter(n=>!exploring || n.y<=940).map(n=>{
         const r=reachable.has(n.id),fire=isOnFire(n.id),flood=isFlooded(n.id);
         const fill=n.zone==='hill'?'var(--map-hill)':n.zone==='low'?'var(--map-low)':n.zone==='high'?'var(--map-high)':'var(--map-node-bg)';
         const count=G.stock[n.id];
         return `<g class="node-hit ${r?'reachable':''}" ${r?`onclick="executeMove('${n.id}')"`:''}>
           ${r?`<circle class="reach-ring" cx="${n.x}" cy="${n.y}" r="35" fill="none" stroke="#10b981" stroke-width="4"/>`:''}
           <circle cx="${n.x}" cy="${n.y}" r="29" fill="${fill}" stroke="${fire?'#ef4444':r?'#059669':'var(--map-node-stroke)'}" stroke-width="${r?4:2.5}"/>
-          <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="21">${fire?'🔥':G.scenario==='quake'&&n.qIcon?n.qIcon:n.icon}</text>
+          <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="21" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${fire?'🔥':G.scenario==='quake'&&n.qIcon?n.qIcon:n.icon}</text>
           <text x="${n.x}" y="${n.y+46}" text-anchor="middle" font-size="12" font-weight="900" fill="var(--map-node-text)">${esc(nodeName(n.id))}</text>
-          ${count!==undefined?`<text x="${n.x}" y="${n.y-35}" text-anchor="middle" font-size="12" fill="var(--map-node-text)">📦${count}</text>`:''}
-          ${DEPOTS[n.id]?`<text x="${n.x}" y="${n.y-43}" text-anchor="middle" font-size="18">🚚</text>`:''}${flood?`<text x="${n.x+23}" y="${n.y-20}" font-size="15">🌊</text>`:''}
+          ${count!==undefined?`<text x="${n.x}" y="${n.y-35}" text-anchor="middle" font-size="12" fill="var(--map-node-text)">在庫${count}</text>`:''}
+          ${flood?`<text x="${n.x+23}" y="${n.y-20}" font-size="15">水</text>`:''}
         </g>`;
       }).join('');
-      const pawns=G.players.map((p,i)=>{
+      const pawns=G.players.filter(p=>!exploring || NODES[p.pos].y<=940).map((p,i)=>{
         const n=NODES[p.pos],others=G.players.slice(0,i).filter(q=>q.pos===p.pos).length;
         return `<g class="pawn-group"><circle cx="${n.x-19+others*15}" cy="${n.y-23-others*3}" r="12" fill="${p.color.hex}" stroke="white" stroke-width="3"/><text x="${n.x-19+others*15}" y="${n.y-19-others*3}" text-anchor="middle" font-size="12" font-weight="900" fill="white">${i+1}</text></g>`;
       }).join('');
-      svg.innerHTML=`<rect width="1140" height="560" fill="var(--map-bg)"/><path d="M0 525 Q330 508 720 525 L850 560 L0 560Z" fill="var(--map-river)" opacity=".15"/><path d="M810 0 L1140 0 L1140 560 L840 560Z" fill="var(--map-hill)" opacity=".35"/><g opacity=".8" pointer-events="none">
-        <path d="M45 80 Q320 40 770 95" fill="none" stroke="#7c9b7b" stroke-width="57" opacity=".15" stroke-linecap="round"/>
-        <path d="M65 285 L780 285" fill="none" stroke="#64748b" stroke-width="62" opacity=".14" stroke-linecap="round"/>
-        <path d="M100 462 L730 462" fill="none" stroke="#eab308" stroke-width="76" opacity=".18" stroke-linecap="round"/>
-        <path d="M100 462 L730 462" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="9 10" opacity=".55"/>
-        <text x="85" y="36" font-size="21" font-weight="900" fill="var(--map-node-text)">🏘️ 住宅街</text>
-        <text x="75" y="233" font-size="21" font-weight="900" fill="var(--map-node-text)">🚦 大通り</text>
-        <text x="75" y="400" font-size="21" font-weight="900" fill="var(--map-node-text)">🛍️ 商店街</text>
-        <text x="490" y="552" font-size="17" fill="var(--map-river)" font-weight="800">～～ 川 ～～</text>
-        <g font-size="23" opacity=".75"><text x="170" y="35">🏠</text><text x="350" y="35">🏡</text><text x="560" y="35">🌳</text><text x="685" y="35">🏘️</text><text x="280" y="370">🏬</text><text x="490" y="370">🏪</text><text x="670" y="370">🏮</text></g>
-      </g>${edges}${floodFx}${quakeFx}${eventMarkers}<g id="svgFxLayer"></g>${nodes}${pawns}`;
+      svg.innerHTML=`<rect width="740" height="1450" fill="var(--map-bg)"/>
+        <rect x="0" y="0" width="72" height="1450" fill="var(--map-river)" opacity=".8"/>
+        <rect x="78" y="0" width="175" height="960" rx="16" fill="#f59e0b" opacity=".07"/>
+        <rect x="283" y="0" width="175" height="960" rx="16" fill="#64748b" opacity=".08"/>
+        <rect x="488" y="0" width="220" height="960" rx="16" fill="#22c55e" opacity=".07"/>
+        ${edges}${floodFx}${quakeFx}<g id="svgFxLayer"></g>${nodes}${pawns}        <rect x="108" y="0" width="600" height="66" rx="10" fill="var(--map-node-bg)" opacity=".96"/><g font-size="20" font-weight="800" text-anchor="middle" fill="var(--map-node-text)" pointer-events="none">
+          <text x="165" y="27">商店街</text><text x="370" y="27">大通り</text><text x="605" y="27">住宅街</text><g font-size="11" font-weight="600"><text x="165" y="48">移動5分・20分で浸水</text><text x="370" y="48">移動3分・30分で浸水</text><text x="605" y="48">移動1分・50分まで探索可</text></g>
+        </g>`;
     }
     function renderPlayers() {
       $('playersList').innerHTML=G.players.map(p=>`<div class="player-card ${G.turnIdx===p.id?'active':''} ${G.actedIds.has(p.id)?'done':''}" style="border-left:5px solid ${p.color.hex}"><div style="font-weight:900">${p.id+1}. ${esc(p.name)} ${p.exhausted?'💫':''} ${p.pos==='GOAL'?'🏁':''}</div><div style="font-size:11px;color:var(--text-sub)">${esc(nodeName(p.pos))} ${p.role?`｜${ROLES[p.role].icon}${ROLES[p.role].name}`:''}</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${p.hand.map(k=>`<span class="item-chip ${ITEMS[k].cls}">${ITEMS[k].icon}</span>`).join('')||'物資なし'}</div></div>`).join('');
@@ -2184,16 +2228,16 @@
       if(G.phase==='BUSY') { el.innerHTML=header+'⏳ 処理中…'; return; }
       if(G.phase==='CHOOSE_MOVE') {
         const m=G.moveCtx;
-        el.innerHTML=header+`<div class="step-calc-bar">🎲 ${m.roll} ｜ 移動 ${m.steps}歩</div><p style="font-size:12px">緑色のマスを選択してください。</p><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="setDashItem(null)">通常</button>${G.gateOpened&&G.deliveryCount>0&&!p.deliveryBoostUsed?`<button class="btn btn-emerald" onclick="toggleDeliveryBoost()">🚚 配送連携 +1歩 ${m.deliveryBoost?'✓':''}</button>`:''}${['water','food'].filter(k=>p.hand.includes(k)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="setDashItem('${k}')">${ITEMS[k].icon} ダッシュ</button>`).join('')}</div><details class="extra-actions"><summary>📍 移動先を一覧から選ぶ</summary><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px">${[...m.paths.keys()].map(id=>`<button class="btn btn-emerald" style="font-size:11px" onclick="executeMove('${id}')">${esc(nodeName(id))}</button>`).join('')||'移動先なし'}</div></details><p><button class="btn btn-ghost" onclick="G.phase='TURN';G.moveCtx=null;renderAll()">戻る</button></p>`;
+        el.innerHTML=header+`<div class="step-calc-bar">🎲 ${m.roll} ｜ 移動 ${m.steps}歩</div><p style="font-size:12px">緑色のマスを選択してください。</p><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="setDashItem(null)">通常</button>${['water','food'].filter(k=>p.hand.includes(k)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="setDashItem('${k}')">${ITEMS[k].icon} ダッシュ</button>`).join('')}</div><details class="extra-actions"><summary>📍 移動先を一覧から選ぶ</summary><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px">${[...m.paths.keys()].map(id=>`<button class="btn btn-emerald" style="font-size:11px" onclick="executeMove('${id}')">${esc(nodeName(id))}</button>`).join('')||'移動先なし'}</div></details><p><button class="btn btn-ghost" onclick="G.phase='TURN';G.moveCtx=null;renderAll()">戻る</button></p>`;
         return;
       }
       if(isMeetingNode(p.pos) && !G.gateOpened) {el.innerHTML=header+`<p>🤝 仲間を待っています。備えることはできません。</p><button class="btn btn-emerald" onclick="actMeetingCheer()">📣 応援する（次の移動+1）</button><button class="btn btn-emerald" onclick="actPass()">🤝 仲間に渡す</button><button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 待機する</button>`;return;}
       if(unresolvedIncident(p)) {
         const incident=unresolvedIncident(p),has=p.hand.includes(incident.item);
         el.innerHTML=header+`<div class="rescue-panel"><h3>${incident.title}</h3><p>${incident.text}</p>
-        <button class="btn btn-emerald" onclick="resolveRescueIncident('item')" ${has?'':'disabled'}>🩹 救急セットで救助${p.rescuePendingDelivered?'（配送ボーナス：危険度-1）':''}</button>
+        <button class="btn btn-emerald" onclick="resolveRescueIncident('item')" ${has?'':'disabled'}>🩹 救急セットで救助${p.rescuePendingDelivered?'（救助ボーナス：危険度-1）':''}</button>
         <button class="btn btn-rose" onclick="resolveRescueIncident('risk')">⚠️ 強行突破：危険度+2</button>
-        <button class="btn btn-ghost" onclick="endPlayerTurn()">📦 仲間の配送を待つ（手番終了）</button></div>`;
+        <button class="btn btn-ghost" onclick="endPlayerTurn()">📦 救助を見送る（手番終了）</button></div>`;
         return;
       }
       if(p.pos==='GOAL') {
@@ -2204,7 +2248,7 @@
         el.innerHTML=header+`<p>💫 ヘトヘト！回復が必要です。</p>${p.role==='nurse' && p.hand.includes('firstaid') && p.nursePassiveRound!==G.round && !G.roundMod.noFirstAid ? '<button class="btn btn-emerald" onclick="actRecover(\'free\')">🩺 パッシブ：このラウンドの無料回復</button>' : ''}${['firstaid','water','food'].filter(k=>p.hand.includes(k)&&!(k==='firstaid'&&G.roundMod.noFirstAid)).map(k=>`<button class="btn item-chip item-action ${ITEMS[k].cls}" onclick="actRecover('${k}')">${ITEMS[k].icon} 回復</button>`).join('')}<button class="btn btn-rose" onclick="actRecover('danger')">🆘 SOS回復（危険+1・手番終了）</button>`;
         return;
       }
-      const locationActions = `${canDeliver(p)?'<button class="btn btn-emerald" onclick="actDeliver()">🚚 物資を配送（最大2種類）</button>':''}${canRepeatSupply(p)?'<button class="btn btn-amber" onclick="actRepeatSupply()">📦 このマスでもう一度探す</button>':''}`;
+      const locationActions = `${canRepeatSupply(p)?'<button class="btn btn-amber" onclick="actRepeatSupply()">📦 このマスでもう一度探す</button>':''}`;
       el.innerHTML=header+`<div class="main-actions"><button class="btn btn-primary" onclick="rollDice()">🎲 進む（サイコロ）</button><button class="btn btn-sky" onclick="actPrepare()">📦 備える</button></div><div class="main-actions" style="margin-top:8px">${locationActions}</div><details class="extra-actions"><summary>🤝 その他の行動・切り札</summary><div class="secondary-actions"><button class="btn btn-emerald" onclick="actPass()" ${p.passedThisTurn>=maxPasses(p)||!G.players.some(q=>canPass(p,q))?'disabled':''}>🤝 受け渡し</button><button class="btn btn-amber" onclick="actExtinguish()" ${getExtinguishableFires(p).length?'':'disabled'}>🚒 消火</button>${p.role&&!p.ultUsed?`<button class="btn btn-purple" onclick="actUltimate()">✨ 切り札</button>`:''}<button class="btn btn-ghost" onclick="endPlayerTurn()">⏭ 手番を終了</button></div></details>`;
     }
     function goalCheer() { if(!G || G.phase!=='TURN') return; const p=G.players[G.turnIdx]; if(p.pos!=='GOAL'||p.goalSkillUsed)return; const q=G.players.find(q=>q.pos!=='GOAL'); if(q) q.cheerBoost++; p.goalSkillUsed=true; addLog(`📣 ${p.name}が${q?.name||'仲間'}を応援`,'good'); endPlayerTurn(); }
@@ -2228,5 +2272,5 @@
     renderSetupPlayers();
 
   </script>
-</body>
+<div id="cpuOrdersPanel" style="position:fixed;right:10px;bottom:10px;z-index:45;background:#10283eea;color:white;padding:10px;border:1px solid #4b91ad;border-radius:12px;max-width:300px;font-size:12px;display:none"></div></body>
 </html>
